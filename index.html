@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A1133" />
+  <title>Painel Admin — SSD Music</title>
+  <style>
+    :root {
+      --bg: #09090E;
+      --bg-top: #1A1133;
+      --card: #14141F;
+      --card-2: #1C1C2B;
+      --border: rgba(255, 255, 255, 0.10);
+      --purple: #7C4DFF;
+      --cyan: #00E5FF;
+      --green: #00E676;
+      --amber: #FFB300;
+      --red: #FF3D57;
+      --text: #FFFFFF;
+      --muted: #9A9AB0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 280px, var(--bg) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .hidden { display: none !important; }
+
+    /* PIN LOCK SCREEN */
+    #pinScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+    }
+
+    .brand-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(124, 77, 255, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .pin-title { font-size: 22px; font-weight: 800; margin: 0; }
+    .pin-sub { font-size: 13px; color: var(--muted); margin: 4px 0 22px; }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.28);
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+    }
+
+    #pinError {
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--red);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 12px;
+    }
+
+    .key-btn {
+      height: 62px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key-btn:active { background: var(--purple); transform: scale(0.96); }
+    .key-btn.util { font-size: 15px; color: var(--muted); }
+
+    /* MAIN APP */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+
+    .logo-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot-status.ok { background: var(--green); }
+    .dot-status.err { background: var(--red); }
+
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active { background: var(--card-2); }
+
+    /* BANNER CONFIG */
+    .alert-banner {
+      background: rgba(255, 179, 0, 0.14);
+      border: 1px solid rgba(255, 179, 0, 0.45);
+      color: #FFE082;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-banner button {
+      background: var(--amber);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* DASHBOARD STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .stat-card.active {
+      border-color: var(--cyan);
+      background: #1D1836;
+    }
+
+    .stat-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+    .c-red { color: var(--red); }
+    .c-purple { color: #B388FF; }
+
+    /* SEARCH & FILTER BAR */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 44px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: #181826;
+      color: #fff;
+      padding: 0 16px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--purple); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #536DFE);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 0 16px;
+      height: 44px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:active { opacity: 0.9; }
+
+    .filter-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* USER CARDS */
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .user-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .user-name { font-size: 16px; font-weight: 700; margin: 0; }
+    .user-phone { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .b-ativo { background: rgba(0, 230, 118, 0.16); color: var(--green); }
+    .b-vencendo { background: rgba(255, 179, 0, 0.18); color: var(--amber); }
+    .b-vencido { background: rgba(255, 61, 87, 0.18); color: var(--red); }
+    .b-bloqueado { background: rgba(179, 136, 255, 0.18); color: #CE93D8; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #D5D5E6;
+    }
+
+    .meta-pill.copyable {
+      cursor: pointer;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .act-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn:active { opacity: 0.8; }
+    .act-renew { background: rgba(0, 230, 118, 0.16); border-color: rgba(0, 230, 118, 0.35); color: var(--green); }
+    .act-block { background: rgba(255, 61, 87, 0.14); border-color: rgba(255, 61, 87, 0.35); color: #FF7588; }
+    .act-unblock { background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.35); color: var(--cyan); }
+    .act-zap { background: rgba(37, 211, 102, 0.16); border-color: rgba(37, 211, 102, 0.35); color: #4ADE80; }
+    .act-del { color: #FF7588; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #12121D;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #1B1B2A;
+      color: #fff;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--cyan); }
+
+    .inline-row { display: flex; gap: 8px; }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-chip {
+      flex: 1;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-full {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save { background: var(--purple); color: #fff; }
+    .btn-zap-full { background: #1E8E4A; color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #232336;
+      color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE PIN -->
+  <section id="pinScreen">
+    <div class="brand-icon">♫</div>
+    <h2 class="pin-title">SSD Music Admin</h2>
+    <p class="pin-sub">Digite seu PIN de administrador</p>
+
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div id="pinError"></div>
+
+    <div class="keypad">
+      <button type="button" class="key-btn" data-key="1">1</button>
+      <button type="button" class="key-btn" data-key="2">2</button>
+      <button type="button" class="key-btn" data-key="3">3</button>
+      <button type="button" class="key-btn" data-key="4">4</button>
+      <button type="button" class="key-btn" data-key="5">5</button>
+      <button type="button" class="key-btn" data-key="6">6</button>
+      <button type="button" class="key-btn" data-key="7">7</button>
+      <button type="button" class="key-btn" data-key="8">8</button>
+      <button type="button" class="key-btn" data-key="9">9</button>
+      <button type="button" class="key-btn util" data-key="clear">Limpar</button>
+      <button type="button" class="key-btn" data-key="0">0</button>
+      <button type="button" class="key-btn util" data-key="back">⌫</button>
+    </div>
+  </section>
+
+  <!-- PAINEL PRINCIPAL -->
+  <main id="appScreen" class="container hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-sm">♫</div>
+        <div>
+          <h1>SSD Music Admin</h1>
+          <div class="conn-pill">
+            <span id="connDot" class="dot-status"></span>
+            <span id="connText">Verificando Firebase...</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnRefresh" title="Atualizar">↻</button>
+        <button type="button" class="icon-btn" id="btnSettings" title="Configurações">⚙</button>
+        <button type="button" class="icon-btn" id="btnLock" title="Bloquear painel">🔒</button>
+      </div>
+    </header>
+
+    <div id="configBanner" class="alert-banner hidden">
+      <span>Configure a URL do seu Firebase Realtime Database para sincronizar com o app.</span>
+      <button type="button" id="btnBannerConfig">Configurar</button>
+    </div>
+
+    <!-- RESUMO -->
+    <section class="stats-grid">
+      <div class="stat-card" data-filter="ativo">
+        <div class="stat-num c-green" id="statAtivos">0</div>
+        <div class="stat-label">Ativos</div>
+      </div>
+      <div class="stat-card" data-filter="vencendo">
+        <div class="stat-num c-amber" id="statVencendo">0</div>
+        <div class="stat-label">Vencendo</div>
+      </div>
+      <div class="stat-card" data-filter="vencido">
+        <div class="stat-num c-red" id="statVencidos">0</div>
+        <div class="stat-label">Vencidos</div>
+      </div>
+      <div class="stat-card" data-filter="bloqueado">
+        <div class="stat-num c-purple" id="statBloqueados">0</div>
+        <div class="stat-label">Bloqueados</div>
+      </div>
+    </section>
+
+    <!-- BUSCA + NOVO -->
+    <section class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nome ou telefone..." />
+      <button type="button" class="btn-primary" id="btnNewUser">+ Novo</button>
+    </section>
+
+    <div class="filter-info">
+      <span id="listCount">0 clientes</span>
+      <button type="button" id="btnClearFilter" class="link-btn hidden">Mostrar todos</button>
+    </div>
+
+    <section id="userList" class="user-list"></section>
+  </main>
+
+  <!-- MODAL CADASTRO / EDIÇÃO -->
+  <div id="userModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span id="userModalTitle">Novo Assinante</span>
+        <button type="button" class="icon-btn" id="closeUserModal">✕</button>
+      </div>
+
+      <input type="hidden" id="editOriginalKey" />
+
+      <div class="field">
+        <label>Nome do Cliente</label>
+        <input type="text" id="inpNome" placeholder="Ex: João Silva" />
+      </div>
+
+      <div class="field">
+        <label>Telefone com DDD (Login no App)</label>
+        <input type="tel" id="inpLogin" placeholder="Ex: 85999990000" />
+      </div>
+
+      <div class="field">
+        <label>Senha / Código de Acesso</label>
+        <div class="inline-row">
+          <input type="text" id="inpSenha" placeholder="Ex: 4829" />
+          <button type="button" class="btn-primary" id="btnGenPass" style="border-radius:12px;">Gerar</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Data de Vencimento</label>
+        <input type="date" id="inpVencimento" />
+        <div class="chip-row">
+          <button type="button" class="quick-chip" data-days="30">+30 dias</button>
+          <button type="button" class="quick-chip" data-days="90">+90 dias</button>
+          <button type="button" class="quick-chip" data-days="365">+1 ano</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select id="inpStatus">
+          <option value="ativo">Ativo</option>
+          <option value="bloqueado">Bloqueado</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-full btn-save" id="btnSaveUser">Salvar no Firebase</button>
+        <button type="button" class="btn-full btn-zap-full" id="btnSaveAndZap">Salvar e Enviar no WhatsApp</button>
+        <button type="button" class="btn-full btn-ghost" id="btnCancelUser">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL WHATSAPP -->
+  <div id="zapModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>Enviar no WhatsApp</span>
+        <button type="button" class="icon-btn" id="closeZapModal">✕</button>
+      </div>
+      <p id="zapTargetName" style="margin:0 0 14px; color:var(--muted); font-size:13px;"></p>
+      <div class="modal-footer" style="margin-top:0;">
+        <button type="button" class="btn-full btn-zap-full" id="btnZapAccess">Enviar Dados de Acesso (Login + Senha)</button>
+        <button type="button" class="btn-full btn-save" id="btnZapBilling">Enviar Lembrete de Renovação</button>
+        <button type="button" class="btn-full btn-ghost" id="btnCancelZap">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURAÇÕES -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>Configurações</span>
+        <button type="button" class="icon-btn" id="closeSettingsModal">✕</button>
+      </div>
+
+      <div class="field">
+        <label>URL do Firebase Realtime Database (sem barra no final)</label>
+        <input type="url" id="cfgFirebaseUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
+      </div>
+
+      <div class="field">
+        <label>Link de Download do APK (opcional, vai na mensagem do WhatsApp)</label>
+        <input type="url" id="cfgApkLink" placeholder="https://github.com/..." />
+      </div>
+
+      <div class="field">
+        <label>PIN do Administrador (4 dígitos)</label>
+        <input type="password" id="cfgAdminPin" maxlength="4" inputmode="numeric" placeholder="1234" />
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-full btn-save" id="btnSaveSettings">Salvar Configurações</button>
+        <button type="button" class="btn-full btn-ghost" id="btnCancelSettings">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO PADRÃO (pode colar sua URL do Firebase aqui ou na engrenagem)
+    // =========================================================================
+    const DEFAULT_FIREBASE_URL = "https://SEU-PROJETO-default-rtdb.firebaseio.com";
+    const DEFAULT_ADMIN_PIN = "1234";
+    const DEFAULT_APK_LINK = "";
+
+    const LS_URL = "ssd_music_admin_fb_url";
+    const LS_PIN = "ssd_music_admin_pin";
+    const LS_APK = "ssd_music_admin_apk";
+
+    let usersMap = {};
+    let activeFilter = "todos";
+    let enteredPin = "";
+    let zapCurrentKey = null;
+    let toastTimer = null;
+
+    function getFirebaseUrl() {
+      return (localStorage.getItem(LS_URL) || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
+    }
+    function getAdminPin() {
+      return (localStorage.getItem(LS_PIN) || DEFAULT_ADMIN_PIN).trim();
+    }
+    function getApkLink() {
+      return (localStorage.getItem(LS_APK) ?? DEFAULT_APK_LINK).trim();
+    }
+    function isFirebaseConfigured() {
+      const u = getFirebaseUrl();
+      return u.startsWith("https://") && !u.includes("SEU-PROJETO");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function normalizeKey(raw) {
+      return String(raw || "").trim().replace(/[^a-zA-Z0-9]/g, "");
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysIso(baseIso, days) {
+      const base = baseIso && /^\d{4}-\d{2}-\d{2}$/.test(baseIso)
+        ? new Date(baseIso + "T12:00:00")
+        : new Date();
+      base.setDate(base.getDate() + days);
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, "0");
+      const d = String(base.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateBr(iso) {
+      if (!iso || !iso.includes("-")) return "Sem data";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function daysUntil(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 9999;
+      const now = new Date(todayIso() + "T12:00:00");
+      const target = new Date(iso + "T12:00:00");
+      return Math.round((target - now) / 86400000);
+    }
+
+    function getUserCategory(u) {
+      const status = String(u.status || "ativo").toLowerCase();
+      if (status !== "ativo") return "bloqueado";
+      const diff = daysUntil(u.vencimento);
+      if (diff < 0) return "vencido";
+      if (diff <= 3) return "vencendo";
+      return "ativo";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== PIN ====================
+    function updatePinDots() {
+      const dots = document.querySelectorAll("#pinDots .pin-dot");
+      dots.forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+    }
+
+    function handlePinKey(k) {
+      const err = document.getElementById("pinError");
+      err.textContent = "";
+      if (k === "clear") { enteredPin = ""; updatePinDots(); return; }
+      if (k === "back") { enteredPin = enteredPin.slice(0, -1); updatePinDots(); return; }
+      if (enteredPin.length >= 4) return;
+      enteredPin += k;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === getAdminPin()) {
+          enteredPin = "";
+          updatePinDots();
+          document.getElementById("pinScreen").classList.add("hidden");
+          document.getElementById("appScreen").classList.remove("hidden");
+          loadUsers();
+        } else {
+          err.textContent = "PIN incorreto";
+          setTimeout(() => { enteredPin = ""; updatePinDots(); }, 350);
+        }
+      }
+    }
+
+    document.querySelectorAll(".key-btn").forEach(btn => {
+      btn.addEventListener("click", () => handlePinKey(btn.dataset.key));
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("pinScreen").classList.contains("hidden")) {
+        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+        else if (e.key === "Backspace") handlePinKey("back");
+      }
+    });
+
+    // ==================== FIREBASE API ====================
+    function setConnectionStatus(ok, text) {
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      dot.className = "dot-status " + (ok === true ? "ok" : ok === false ? "err" : "");
+      label.textContent = text;
+    }
+
+    async function loadUsers() {
+      const banner = document.getElementById("configBanner");
+      if (!isFirebaseConfigured()) {
+        banner.classList.remove("hidden");
+        setConnectionStatus(false, "Firebase não configurado");
+        usersMap = {};
+        renderUsers();
+        return;
+      }
+      banner.classList.add("hidden");
+      setConnectionStatus(null, "Sincronizando...");
+
+      try {
+        const res = await fetch(`${getFirebaseUrl()}/usuarios.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        usersMap = (data && typeof data === "object") ? data : {};
+        setConnectionStatus(true, "Firebase conectado");
+        renderUsers();
+      } catch (e) {
+        setConnectionStatus(false, "Erro ao conectar no Firebase");
+        showToast("Falha ao carregar Firebase. Verifique URL e Regras.");
+      }
+    }
+
+    async function saveUserToFirebase(key, payload) {
+      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      usersMap[key] = payload;
+    }
+
+    async function patchUserInFirebase(key, partial) {
+      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(partial)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      usersMap[key] = { ...(usersMap[key] || {}), ...partial };
+    }
+
+    async function deleteUserFromFirebase(key) {
+      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
+        method: "DELETE"
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      delete usersMap[key];
+    }
+
+    // ==================== RENDER ====================
+    function renderUsers() {
+      const entries = Object.entries(usersMap).map(([key, u]) => ({
+        key,
+        nome: u.nome || "Sem nome",
+        senha: u.senha || "",
+        status: u.status || "ativo",
+        vencimento: u.vencimento || "",
+        deviceId: u.deviceId || "",
+        cat: getUserCategory(u)
+      }));
+
+      // Contadores
+      let cAtivos = 0, cVencendo = 0, cVencidos = 0, cBloq = 0;
+      entries.forEach(item => {
+        if (item.cat === "ativo") cAtivos++;
+        else if (item.cat === "vencendo") { cAtivos++; cVencendo++; }
+        else if (item.cat === "vencido") cVencidos++;
+        else if (item.cat === "bloqueado") cBloq++;
+      });
+
+      document.getElementById("statAtivos").textContent = cAtivos;
+      document.getElementById("statVencendo").textContent = cVencendo;
+      document.getElementById("statVencidos").textContent = cVencidos;
+      document.getElementById("statBloqueados").textContent = cBloq;
+
+      // Cards ativos
+      document.querySelectorAll(".stat-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.filter === activeFilter);
+      });
+      document.getElementById("btnClearFilter").classList.toggle("hidden", activeFilter === "todos");
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = entries
+        .filter(item => {
+          if (activeFilter === "ativo" && !(item.cat === "ativo" || item.cat === "vencendo")) return false;
+          if (activeFilter === "vencendo" && item.cat !== "vencendo") return false;
+          if (activeFilter === "vencido" && item.cat !== "vencido") return false;
+          if (activeFilter === "bloqueado" && item.cat !== "bloqueado") return false;
+          if (q && !item.nome.toLowerCase().includes(q) && !item.key.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => (a.vencimento || "9999").localeCompare(b.vencimento || "9999"));
+
+      document.getElementById("listCount").textContent =
+        `${filtered.length} cliente${filtered.length === 1 ? "" : "s"}` +
+        (activeFilter !== "todos" ? ` (filtro: ${activeFilter})` : "");
+
+      const container = document.getElementById("userList");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhum assinante encontrado.<br>Toque em <strong>+ Novo</strong> para cadastrar o primeiro acesso.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(u => {
+        const diff = daysUntil(u.vencimento);
+        let badgeClass = "b-ativo", badgeText = "Ativo";
+        if (u.cat === "bloqueado") { badgeClass = "b-bloqueado"; badgeText = "Bloqueado"; }
+        else if (u.cat === "vencido") { badgeClass = "b-vencido"; badgeText = "Vencido"; }
+        else if (u.cat === "vencendo") { badgeClass = "b-vencendo"; badgeText = diff === 0 ? "Vence hoje" : `Vence em ${diff}d`; }
+
+        const devLabel = u.deviceId ? "🔒 Aparelho vinculado" : "🔓 Aguardando 1º acesso";
+        const isBlocked = String(u.status).toLowerCase() !== "ativo";
+
+        return `
+          <article class="user-card" data-key="${escapeHtml(u.key)}">
+            <div class="user-head">
+              <div>
+                <div class="user-name">${escapeHtml(u.nome)}</div>
+                <div class="user-phone">📱 ${escapeHtml(u.key)}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+
+            <div class="meta-row">
+              <span class="meta-pill copyable" data-action="copy-pass" data-pass="${escapeHtml(u.senha)}">🔑 Senha: ${escapeHtml(u.senha)}</span>
+              <span class="meta-pill">📅 ${formatDateBr(u.vencimento)}</span>
+              <span class="meta-pill">${devLabel}</span>
+            </div>
+
+            <div class="actions-grid">
+              <button type="button" class="act-btn act-renew" data-action="renew">+30d</button>
+              <button type="button" class="act-btn ${isBlocked ? "act-unblock" : "act-block"}" data-action="toggle-block">${isBlocked ? "Liberar" : "Bloquear"}</button>
+              <button type="button" class="act-btn" data-action="reset-device">Trocar Cel.</button>
+              <button type="button" class="act-btn act-zap" data-action="zap">WhatsApp</button>
+              <button type="button" class="act-btn" data-action="edit">Editar</button>
+              <button type="button" class="act-btn act-del" data-action="delete">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ==================== AÇÕES DOS CARDS ====================
+    document.getElementById("userList").addEventListener("click", async e => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const card = target.closest(".user-card");
+      const key = card?.dataset.key;
+      const action = target.dataset.action;
+      if (!key || !usersMap[key]) return;
+
+      const u = usersMap[key];
+
+      if (action === "copy-pass") {
+        try {
+          await navigator.clipboard.writeText(target.dataset.pass || "");
+          showToast("Senha copiada!");
+        } catch {
+          showToast("Senha: " + (target.dataset.pass || ""));
+        }
+        return;
+      }
+
+      if (action === "renew") {
+        const base = daysUntil(u.vencimento) >= 0 ? u.vencimento : todayIso();
+        const novoVenc = addDaysIso(base, 30);
+        try {
+          await patchUserInFirebase(key, { vencimento: novoVenc, status: "ativo" });
+          renderUsers();
+          showToast(`Renovado até ${formatDateBr(novoVenc)}`);
+        } catch { showToast("Erro ao renovar."); }
+        return;
+      }
+
+      if (action === "toggle-block") {
+        const novoStatus = String(u.status).toLowerCase() === "ativo" ? "bloqueado" : "ativo";
+        try {
+          await patchUserInFirebase(key, { status: novoStatus });
+          renderUsers();
+          showToast(novoStatus === "ativo" ? "Acesso liberado!" : "Acesso bloqueado!");
+        } catch { showToast("Erro ao atualizar status."); }
+        return;
+      }
+
+      if (action === "reset-device") {
+        if (!confirm(`Liberar troca de aparelho para ${u.nome || key}?`)) return;
+        try {
+          await patchUserInFirebase(key, { deviceId: "" });
+          renderUsers();
+          showToast("Aparelho liberado para novo login!");
+        } catch { showToast("Erro ao liberar aparelho."); }
+        return;
+      }
+
+      if (action === "zap") {
+        zapCurrentKey = key;
+        document.getElementById("zapTargetName").textContent = `${u.nome || "Cliente"} (${key})`;
+        document.getElementById("zapModal").classList.remove("hidden");
+        return;
+      }
+
+      if (action === "edit") {
+        openUserModal(key);
+        return;
+      }
+
+      if (action === "delete") {
+        if (!confirm(`Excluir definitivamente ${u.nome || key}?`)) return;
+        try {
+          await deleteUserFromFirebase(key);
+          renderUsers();
+          showToast("Assinante excluído.");
+        } catch { showToast("Erro ao excluir."); }
+      }
+    });
+
+    // ==================== WHATSAPP ====================
+    function openWhatsApp(key, type) {
+      const u = usersMap[key];
+      if (!u) return;
+      const digits = key.replace(/\D/g, "");
+      const phone = digits.length <= 11 ? "55" + digits : digits;
+      const apk = getApkLink();
+
+      let msg = "";
+      if (type === "access") {
+        msg = `🎵 *SSD Music — Dados de Acesso*\n\n` +
+          `Olá, *${u.nome || "cliente"}*! Seu acesso está liberado:\n\n` +
+          `📱 *Login:* ${key}\n` +
+          `🔑 *Senha:* ${u.senha}\n` +
+          `📅 *Validade:* ${formatDateBr(u.vencimento)}\n` +
+          (apk ? `\n📥 *Baixar App:* ${apk}\n` : "") +
+          `\n⚠️ _Acesso individual liberado para 1 aparelho._`;
+      } else {
+        msg = `🎵 *SSD Music — Aviso de Renovação*\n\n` +
+          `Olá, *${u.nome || "cliente"}*!\n` +
+          `Seu acesso ao SSD Music vence em *${formatDateBr(u.vencimento)}*.\n\n` +
+          `Responda esta mensagem para renovar por mais 30 dias sem interrupção.`;
+      }
+
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    document.getElementById("btnZapAccess").addEventListener("click", () => {
+      if (zapCurrentKey) openWhatsApp(zapCurrentKey, "access");
+      document.getElementById("zapModal").classList.add("hidden");
+    });
+    document.getElementById("btnZapBilling").addEventListener("click", () => {
+      if (zapCurrentKey) openWhatsApp(zapCurrentKey, "billing");
+      document.getElementById("zapModal").classList.add("hidden");
+    });
+    document.getElementById("closeZapModal").addEventListener("click", () => document.getElementById("zapModal").classList.add("hidden"));
+    document.getElementById("btnCancelZap").addEventListener("click", () => document.getElementById("zapModal").classList.add("hidden"));
+
+    // ==================== MODAL CADASTRO ====================
+    function openUserModal(editKey = null) {
+      if (!isFirebaseConfigured()) {
+        openSettingsModal();
+        showToast("Configure a URL do Firebase primeiro.");
+        return;
+      }
+      const isEdit = Boolean(editKey && usersMap[editKey]);
+      document.getElementById("userModalTitle").textContent = isEdit ? "Editar Assinante" : "Novo Assinante";
+      document.getElementById("editOriginalKey").value = isEdit ? editKey : "";
+
+      if (isEdit) {
+        const u = usersMap[editKey];
+        document.getElementById("inpNome").value = u.nome || "";
+        document.getElementById("inpLogin").value = editKey;
+        document.getElementById("inpSenha").value = u.senha || "";
+        document.getElementById("inpVencimento").value = u.vencimento || addDaysIso(todayIso(), 30);
+        document.getElementById("inpStatus").value = (u.status || "ativo").toLowerCase();
+      } else {
+        document.getElementById("inpNome").value = "";
+        document.getElementById("inpLogin").value = "";
+        document.getElementById("inpSenha").value = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById("inpVencimento").value = addDaysIso(todayIso(), 30);
+        document.getElementById("inpStatus").value = "ativo";
+      }
+
+      document.getElementById("userModal").classList.remove("hidden");
+    }
+
+    async function handleSaveUser(sendZapAfter) {
+      const originalKey = document.getElementById("editOriginalKey").value.trim();
+      const nome = document.getElementById("inpNome").value.trim();
+      const key = normalizeKey(document.getElementById("inpLogin").value);
+      const senha = document.getElementById("inpSenha").value.trim();
+      const vencimento = document.getElementById("inpVencimento").value.trim();
+      const status = document.getElementById("inpStatus").value;
+
+      if (!key || !senha || !vencimento) {
+        showToast("Preencha telefone/login, senha e vencimento.");
+        return;
+      }
+
+      const existingDevice = (originalKey && usersMap[originalKey]?.deviceId)
+        || (usersMap[key]?.deviceId)
+        || "";
+
+      const payload = {
+        nome: nome || key,
+        senha,
+        status,
+        vencimento,
+        deviceId: existingDevice
+      };
+
+      try {
+        await saveUserToFirebase(key, payload);
+        if (originalKey && originalKey !== key) {
+          await deleteUserFromFirebase(originalKey);
+        }
+        document.getElementById("userModal").classList.add("hidden");
+        renderUsers();
+        showToast("Salvo no Firebase!");
+        if (sendZapAfter) openWhatsApp(key, "access");
+      } catch {
+        showToast("Erro ao salvar no Firebase.");
+      }
+    }
+
+    document.getElementById("btnNewUser").addEventListener("click", () => openUserModal(null));
+    document.getElementById("btnSaveUser").addEventListener("click", () => handleSaveUser(false));
+    document.getElementById("btnSaveAndZap").addEventListener("click", () => handleSaveUser(true));
+    document.getElementById("closeUserModal").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
+    document.getElementById("btnCancelUser").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
+
+    document.getElementById("btnGenPass").addEventListener("click", () => {
+      document.getElementById("inpSenha").value = String(Math.floor(1000 + Math.random() * 9000));
+    });
+
+    document.querySelectorAll(".quick-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const days = parseInt(btn.dataset.days, 10);
+        document.getElementById("inpVencimento").value = addDaysIso(todayIso(), days);
+      });
+    });
+
+    // ==================== CONFIGURAÇÕES ====================
+    function openSettingsModal() {
+      document.getElementById("cfgFirebaseUrl").value = isFirebaseConfigured() ? getFirebaseUrl() : "";
+      document.getElementById("cfgApkLink").value = getApkLink();
+      document.getElementById("cfgAdminPin").value = getAdminPin();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
+    document.getElementById("btnBannerConfig").addEventListener("click", openSettingsModal);
+    document.getElementById("closeSettingsModal").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+    document.getElementById("btnCancelSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+
+    document.getElementById("btnSaveSettings").addEventListener("click", () => {
+      const url = document.getElementById("cfgFirebaseUrl").value.trim().replace(/\/+$/, "");
+      const apk = document.getElementById("cfgApkLink").value.trim();
+      const pin = document.getElementById("cfgAdminPin").value.trim();
+
+      if (url) localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_APK, apk);
+      if (/^\d{4}$/.test(pin)) localStorage.setItem(LS_PIN, pin);
+      else if (pin) { showToast("O PIN deve ter exatamente 4 números."); return; }
+
+      document.getElementById("settingsModal").classList.add("hidden");
+      showToast("Configurações salvas!");
+      loadUsers();
+    });
+
+    // ==================== FILTROS E TOPO ====================
+    document.querySelectorAll(".stat-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const f = card.dataset.filter;
+        activeFilter = activeFilter === f ? "todos" : f;
+        renderUsers();
+      });
+    });
+
+    document.getElementById("btnClearFilter").addEventListener("click", () => {
+      activeFilter = "todos";
+      renderUsers();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderUsers);
+    document.getElementById("btnRefresh").addEventListener("click", loadUsers);
+    document.getElementById("btnLock").addEventListener("click", () => {
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("pinScreen").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
