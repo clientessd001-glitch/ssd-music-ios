@@ -2,29 +2,32 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1A1133" />
-  <title>Painel Admin — SSD Music</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SSD Music" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+  <title>SSD Music</title>
   <style>
     :root {
       --bg: #09090E;
       --bg-top: #1A1133;
       --card: #14141F;
-      --card-2: #1C1C2B;
+      --card-hi: #221B3A;
       --border: rgba(255, 255, 255, 0.10);
       --purple: #7C4DFF;
       --cyan: #00E5FF;
       --green: #00E676;
-      --amber: #FFB300;
       --red: #FF3D57;
       --text: #FFFFFF;
       --muted: #9A9AB0;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -32,111 +35,47 @@
       min-height: 100%;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 280px, var(--bg) 100%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
     }
 
-    button, input, select {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
-
+    button, input, select { font-family: inherit; touch-action: manipulation; }
     .hidden { display: none !important; }
 
-    /* PIN LOCK SCREEN */
-    #pinScreen {
+    /* TELAS DE ENTRADA (SPLASH / LOGIN / PERFIL) */
+    .full-screen {
       min-height: 100vh;
+      padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 18px;
     }
 
-    .brand-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
+    .full-screen.top-align {
+      justify-content: flex-start;
+      align-items: stretch;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .logo-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
       background: linear-gradient(135deg, var(--purple), var(--cyan));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 36px;
       font-weight: 800;
-      box-shadow: 0 10px 30px rgba(124, 77, 255, 0.35);
+      box-shadow: 0 12px 32px rgba(124, 77, 255, 0.35);
       margin-bottom: 14px;
     }
-
-    .pin-title { font-size: 22px; font-weight: 800; margin: 0; }
-    .pin-sub { font-size: 13px; color: var(--muted); margin: 4px 0 22px; }
-
-    .pin-dots {
-      display: flex;
-      gap: 14px;
-      margin-bottom: 10px;
-    }
-
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.28);
-      transition: all 0.15s ease;
-    }
-
-    .pin-dot.filled {
-      background: var(--cyan);
-      border-color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
-    }
-
-    #pinError {
-      min-height: 20px;
-      font-size: 13px;
-      color: var(--red);
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 76px);
-      gap: 12px;
-    }
-
-    .key-btn {
-      height: 62px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: #fff;
-      font-size: 22px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .key-btn:active { background: var(--purple); transform: scale(0.96); }
-    .key-btn.util { font-size: 15px; color: var(--muted); }
-
-    /* MAIN APP */
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 14px 14px 96px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
 
     .logo-sm {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--purple), var(--cyan));
       display: flex;
@@ -144,560 +83,806 @@
       justify-content: center;
       font-size: 20px;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
-    .topbar h1 { margin: 0; font-size: 19px; font-weight: 800; }
-
-    .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .dot-status {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--amber);
-    }
-
-    .dot-status.ok { background: var(--green); }
-    .dot-status.err { background: var(--red); }
-
-    .topbar-actions { display: flex; gap: 8px; }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .icon-btn:active { background: var(--card-2); }
-
-    /* BANNER CONFIG */
-    .alert-banner {
-      background: rgba(255, 179, 0, 0.14);
-      border: 1px solid rgba(255, 179, 0, 0.45);
-      color: #FFE082;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .alert-banner button {
-      background: var(--amber);
-      color: #111;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* DASHBOARD STATS */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .stat-card.active {
-      border-color: var(--cyan);
-      background: #1D1836;
-    }
-
-    .stat-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
-    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .c-green { color: var(--green); }
-    .c-amber { color: var(--amber); }
-    .c-red { color: var(--red); }
-    .c-purple { color: #B388FF; }
-
-    /* SEARCH & FILTER BAR */
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .search-input {
-      flex: 1;
-      height: 44px;
-      border-radius: 22px;
-      border: 1px solid var(--border);
-      background: #181826;
-      color: #fff;
-      padding: 0 16px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .search-input:focus { border-color: var(--purple); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple), #536DFE);
-      color: #fff;
-      border: none;
-      border-radius: 22px;
-      padding: 0 16px;
-      height: 44px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-primary:active { opacity: 0.9; }
-
-    .filter-info {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--cyan);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    /* USER CARDS */
-    .user-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .user-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-    }
-
-    .user-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .user-name { font-size: 16px; font-weight: 700; margin: 0; }
-    .user-phone { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .b-ativo { background: rgba(0, 230, 118, 0.16); color: var(--green); }
-    .b-vencendo { background: rgba(255, 179, 0, 0.18); color: var(--amber); }
-    .b-vencido { background: rgba(255, 61, 87, 0.18); color: var(--red); }
-    .b-bloqueado { background: rgba(179, 136, 255, 0.18); color: #CE93D8; }
-
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 11px;
-    }
-
-    .meta-pill {
-      font-size: 12px;
-      padding: 5px 9px;
-      border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: #D5D5E6;
-    }
-
-    .meta-pill.copyable {
-      cursor: pointer;
-      color: var(--cyan);
-      font-weight: 700;
-    }
-
-    .actions-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
-    .act-btn {
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .act-btn:active { opacity: 0.8; }
-    .act-renew { background: rgba(0, 230, 118, 0.16); border-color: rgba(0, 230, 118, 0.35); color: var(--green); }
-    .act-block { background: rgba(255, 61, 87, 0.14); border-color: rgba(255, 61, 87, 0.35); color: #FF7588; }
-    .act-unblock { background: rgba(0, 229, 255, 0.14); border-color: rgba(0, 229, 255, 0.35); color: var(--cyan); }
-    .act-zap { background: rgba(37, 211, 102, 0.16); border-color: rgba(37, 211, 102, 0.35); color: #4ADE80; }
-    .act-del { color: #FF7588; }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      font-size: 14px;
-    }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-      padding: 12px;
-    }
-
-    @media (min-width: 600px) {
-      .modal-backdrop { align-items: center; }
-    }
-
-    .modal-box {
+    .card-box {
       width: 100%;
-      max-width: 460px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #12121D;
+      max-width: 400px;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 20px;
     }
 
-    .modal-title {
-      margin: 0 0 14px;
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .field { margin-bottom: 12px; }
+    .field { margin-bottom: 14px; }
     .field label {
       display: block;
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
-    .field input, .field select {
+    .field input {
       width: 100%;
-      height: 42px;
+      height: 46px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #1B1B2A;
       color: #fff;
-      padding: 0 12px;
-      font-size: 14px;
+      padding: 0 14px;
+      font-size: 16px; /* evita zoom automático no Safari iOS */
       outline: none;
     }
 
     .field input:focus { border-color: var(--cyan); }
 
-    .inline-row { display: flex; gap: 8px; }
-
-    .chip-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .quick-chip {
-      flex: 1;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--cyan);
-      font-size: 12px;
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--purple), #536DFE);
+      color: #fff;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .modal-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 16px;
+    .btn-primary:disabled { opacity: 0.55; }
+
+    .error-text {
+      color: #FF6B6B;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 8px 0 0;
+      min-height: 18px;
     }
 
-    .btn-full {
-      width: 100%;
-      height: 44px;
-      border-radius: 12px;
+    /* BANNER INSTALAÇÃO IPHONE */
+    .ios-install-banner {
+      background: linear-gradient(90deg, rgba(124, 77, 255, 0.22), rgba(0, 229, 255, 0.14));
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ios-install-banner button {
+      background: none;
       border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* APP PRINCIPAL */
+    #appShell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 15px calc(150px + var(--safe-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .brand-name { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--cyan); font-weight: 600; margin-top: 2px; }
+    .topbar-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* BUSCA COMPACTA 44PX */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      border-radius: 22px;
+      background: #181826;
+      border: 1px solid var(--border);
+      padding: 0 5px 0 14px;
+      margin-bottom: 10px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-clear {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .search-go {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--purple), #536DFE);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* CHIPS / ESTILOS */
+    .scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .scroll-row::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #B0B0C3;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: linear-gradient(90deg, var(--purple), #5E35B1);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .genres-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .genres-grid .pill { text-align: center; padding: 10px 6px; }
+
+    /* HERO BANNER */
+    .hero-card {
+      margin: 12px 0 16px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, #4A148C, #1A237E);
+      border: 1px solid var(--border);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-tag { font-size: 11px; font-weight: 800; color: var(--cyan); letter-spacing: 0.4px; }
+    .hero-title { font-size: 17px; font-weight: 800; margin: 4px 0 10px; line-height: 1.25; }
+
+    .hero-btn {
+      background: #fff;
+      color: #1A1133;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hero-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--card);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* CARDS DE MIX / ÁLBUM */
+    .album-card {
+      width: 136px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .album-cover-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .album-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .album-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--purple);
+    }
+
+    .album-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .album-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* LISTA DE FAIXAS / RÁDIOS */
+    .track-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .track-row.current {
+      background: var(--card-hi);
+      border-color: rgba(124, 77, 255, 0.55);
+    }
+
+    .track-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #202030;
+      flex-shrink: 0;
+    }
+
+    .track-info { flex: 1; min-width: 0; }
+    .track-title {
       font-size: 14px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-row.current .track-title { color: var(--cyan); }
+
+    .track-artist {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+    .row-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 17px;
       cursor: pointer;
     }
 
-    .btn-save { background: var(--purple); color: #fff; }
-    .btn-zap-full { background: #1E8E4A; color: #fff; }
-    .btn-ghost { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+    .row-btn.fav-on { color: #FF5252; }
 
-    /* TOAST */
+    .live-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #2A2A38;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .track-row.current .live-pill { background: var(--red); }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 14px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      line-height: 1.5;
+    }
+
+    /* MINI PLAYER + BOTTOM NAV */
+    .bottom-fixed {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(14, 14, 22, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+      z-index: 40;
+    }
+
+    .bottom-inner { max-width: 680px; margin: 0 auto; }
+
+    .mini-player {
+      margin: 6px 10px 4px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #231942, #161624);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .mini-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--card);
+      flex-shrink: 0;
+    }
+
+    .mini-meta { flex: 1; min-width: 0; }
+    .mini-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-sub.live { color: var(--red); font-weight: 700; }
+
+    .mini-ctrl {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 8px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item span.ico { font-size: 19px; line-height: 1.1; }
+    .nav-item.active { color: var(--cyan); }
+
+    /* PLAYER EXPANDIDO + YOUTUBE IFRAME PERSISTENTE PARA iOS */
+    #playerSheet {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #1E1538 0%, #0D0D15 55%, #09090E 100%);
+      z-index: 90;
+      padding: calc(16px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.24s ease;
+      pointer-events: none;
+    }
+
+    #playerSheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .sheet-inner { max-width: 480px; margin: 0 auto; }
+
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    /* Mantém o iframe do YouTube montado com tamanho válido para o iOS não matar o áudio */
+    #ytHostWrap {
+      position: fixed;
+      bottom: 4px;
+      right: 4px;
+      width: 210px;
+      height: 118px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #ytHostWrap.visible-in-sheet {
+      position: relative;
+      bottom: auto;
+      right: auto;
+      width: 100%;
+      height: 220px;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .big-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 18px 0;
+    }
+
+    .ctrl-big {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .ctrl-play {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .ios-tip {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    /* MODAL GENÉRICO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #131320;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
     #toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(130px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       background: #232336;
       color: #fff;
       border: 1px solid var(--cyan);
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       z-index: 200;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
     }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.15);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 24px auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
 
-  <!-- TELA DE PIN -->
-  <section id="pinScreen">
-    <div class="brand-icon">♫</div>
-    <h2 class="pin-title">SSD Music Admin</h2>
-    <p class="pin-sub">Digite seu PIN de administrador</p>
+  <!-- ÁUDIO NATIVO PARA RÁDIOS AO VIVO (TOCA COM TELA BLOQUEADA NO iPHONE) -->
+  <audio id="radioAudio" playsinline preload="none"></audio>
 
-    <div class="pin-dots" id="pinDots">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
+  <!-- 1. SPLASH / VALIDAÇÃO -->
+  <section id="checkingScreen" class="full-screen">
+    <div class="logo-lg">♫</div>
+    <div class="spinner"></div>
+    <p style="color:var(--muted); font-size:13px; margin:0;">Validando acesso...</p>
+  </section>
+
+  <!-- 2. TELA DE LOGIN -->
+  <section id="loginScreen" class="full-screen hidden">
+    <div class="logo-lg">♫</div>
+    <h1 style="margin:0; font-size:26px; font-weight:800;">SSD Music</h1>
+    <p style="margin:4px 0 22px; color:var(--muted); font-size:13px;">Acesso exclusivo para assinantes</p>
+
+    <div class="card-box">
+      <div class="field">
+        <label>Telefone (com DDD) ou Login</label>
+        <input type="tel" id="inpLogin" placeholder="Ex: 85999990000" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Senha / Código de acesso</label>
+        <input type="password" id="inpSenha" placeholder="Digite sua senha" autocomplete="current-password" />
+      </div>
+      <div id="loginError" class="error-text"></div>
+      <button type="button" id="btnLogin" class="btn-primary" style="margin-top:12px;">Entrar</button>
     </div>
-    <div id="pinError"></div>
 
-    <div class="keypad">
-      <button type="button" class="key-btn" data-key="1">1</button>
-      <button type="button" class="key-btn" data-key="2">2</button>
-      <button type="button" class="key-btn" data-key="3">3</button>
-      <button type="button" class="key-btn" data-key="4">4</button>
-      <button type="button" class="key-btn" data-key="5">5</button>
-      <button type="button" class="key-btn" data-key="6">6</button>
-      <button type="button" class="key-btn" data-key="7">7</button>
-      <button type="button" class="key-btn" data-key="8">8</button>
-      <button type="button" class="key-btn" data-key="9">9</button>
-      <button type="button" class="key-btn util" data-key="clear">Limpar</button>
-      <button type="button" class="key-btn" data-key="0">0</button>
-      <button type="button" class="key-btn util" data-key="back">⌫</button>
+    <p style="margin-top:18px; color:#7A7A90; font-size:12px; text-align:center; max-width:320px; line-height:1.5;">
+      Cada acesso é liberado para 1 aparelho.<br />
+      Precisa trocar de celular ou renovar? Fale com o suporte.
+    </p>
+  </section>
+
+  <!-- 3. TELA DE PERFIL MUSICAL (ANTES DAS MÚSICAS NA 1ª VEZ) -->
+  <section id="profileScreen" class="full-screen top-align hidden">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="logo-sm">♫</div>
+        <strong style="font-size:19px;">SSD Music</strong>
+      </div>
+      <button type="button" id="btnSkipProfile" style="background:none; border:none; color:var(--cyan); font-weight:700; font-size:14px; cursor:pointer;">Pular</button>
+    </div>
+
+    <!-- Card da Assinatura -->
+    <div id="accountStatusCard" style="display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:18px;">
+      <div>
+        <div id="accLoginLabel" style="font-size:13px; font-weight:700;"></div>
+        <div id="accValidLabel" style="font-size:12px; color:var(--green); margin-top:2px;"></div>
+      </div>
+      <button type="button" id="btnLogout" style="background:none; border:none; color:#FF6B6B; font-weight:800; font-size:13px; cursor:pointer;">Sair</button>
+    </div>
+
+    <h2 id="profileHeading" style="margin:0 0 6px; font-size:24px; font-weight:800;">Monte seu perfil musical</h2>
+    <p style="margin:0 0 18px; color:var(--muted); font-size:13px; line-height:1.45;">
+      Escolha os estilos e bandas que você mais curte para o SSD Music abrir com novidades e mixes no seu gosto.
+    </p>
+
+    <div class="field">
+      <label>Seu nome (opcional)</label>
+      <input type="text" id="profName" placeholder="Como prefere ser chamado?" />
+    </div>
+
+    <div style="font-size:14px; font-weight:700; margin-bottom:8px;">Quais estilos você gosta?</div>
+    <div id="profileGenresGrid" class="genres-grid"></div>
+
+    <div class="field">
+      <label>Bandas ou artistas favoritos (separe por vírgula)</label>
+      <input type="text" id="profBands" placeholder="Ex: Henrique e Juliano, Aviões, Fernandinho" />
+    </div>
+
+    <button type="button" id="btnSaveProfile" class="btn-primary" style="margin-top:6px;">Começar a ouvir</button>
+  </section>
+
+  <!-- 4. APLICATIVO PRINCIPAL -->
+  <main id="appShell" class="hidden">
+    <div id="iosInstallBanner" class="ios-install-banner hidden">
+      <span>📲 <strong>No iPhone:</strong> toque em <strong>Compartilhar (↑)</strong> no Safari e depois em <strong>Adicionar à Tela de Início</strong>.</span>
+      <button type="button" id="btnCloseIosBanner">✕</button>
+    </div>
+
+    <!-- ABA NOVIDADES -->
+    <section id="tabHome">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="logo-sm">♫</div>
+          <div>
+            <div class="brand-name">SSD Music</div>
+            <div id="headerSub" class="brand-sub">iOS Web App</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btnOpenProfile" title="Meu Perfil">👤</button>
+          <button type="button" class="icon-btn" id="btnRefreshHome" title="Atualizar">↻</button>
+        </div>
+      </header>
+
+      <div class="search-bar">
+        <input type="search" id="homeSearchInput" placeholder="Buscar músicas, álbuns ou bandas..." />
+        <button type="button" id="homeSearchClear" class="search-clear hidden">✕</button>
+        <button type="button" id="homeSearchBtn" class="search-go">🔍</button>
+      </div>
+
+      <div id="genreChips" class="scroll-row"></div>
+      <div id="homeContent"></div>
+    </section>
+
+    <!-- ABA PODCASTS -->
+    <section id="tabPodcasts" class="hidden">
+      <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Podcasts</h1>
+      <div class="search-bar">
+        <input type="search" id="podSearchInput" placeholder="Buscar podcasts (Flow, Podpah...)" />
+        <button type="button" id="podSearchBtn" class="search-go">🔍</button>
+      </div>
+      <div id="podcastsList" class="track-list" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- ABA RÁDIOS -->
+    <section id="tabRadios" class="hidden">
+      <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Rádios Online</h1>
+      <div class="search-bar">
+        <input type="search" id="radioSearchInput" placeholder="Buscar rádio FM, forró, sertanejo, notícias..." />
+        <button type="button" id="radioSearchBtn" class="search-go">🔍</button>
+      </div>
+      <div id="radiosList" class="track-list" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- ABA BIBLIOTECA -->
+    <section id="tabLibrary" class="hidden">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px;">
+        <h1 style="margin:0; font-size:25px; font-weight:800;">Sua Biblioteca</h1>
+        <button type="button" id="btnNewPlaylist" style="background:var(--purple); color:#fff; border:none; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer;">+ Nova Playlist</button>
+      </div>
+      <div class="scroll-row" style="margin-bottom:14px;">
+        <button type="button" class="pill active" data-lib="playlists">Playlists</button>
+        <button type="button" class="pill" data-lib="favorites">Favoritas</button>
+      </div>
+      <div id="libraryContent"></div>
+    </section>
+  </main>
+
+  <!-- CONTAINER DO YOUTUBE (SEMPRE MONTADO PARA NÃO TRAVAR NO SAFARI) -->
+  <div id="ytHostWrap"><div id="ytPlayerFrame"></div></div>
+
+  <!-- PLAYER EXPANDIDO -->
+  <section id="playerSheet">
+    <div class="sheet-inner">
+      <div class="sheet-top">
+        <button type="button" id="btnCloseSheet" class="icon-btn">⌄</button>
+        <span style="font-size:13px; font-weight:700; color:var(--cyan);">Tocando agora</span>
+        <button type="button" id="btnSheetFav" class="icon-btn">♡</button>
+      </div>
+
+      <div id="ytSheetSlot"></div>
+
+      <h2 id="sheetTitle" style="margin:0 0 4px; font-size:19px; font-weight:800; text-align:center;"></h2>
+      <p id="sheetArtist" style="margin:0 0 12px; font-size:14px; color:var(--muted); text-align:center;"></p>
+
+      <div class="ios-tip">
+        No iPhone, mantenha a tela ativa ou use o modo <strong>Tela Cheia → Janela Flutuante (PiP)</strong> no vídeo. Rádios ao vivo tocam com a tela bloqueada.
+      </div>
+
+      <div class="big-controls">
+        <button type="button" id="btnPrev" class="ctrl-big">⏮</button>
+        <button type="button" id="btnBigPlay" class="ctrl-play">▶</button>
+        <button type="button" id="btnNext" class="ctrl-big">⏭</button>
+      </div>
+
+      <div style="font-size:14px; font-weight:700; margin:16px 0 8px;">Fila (<span id="queueCount">0</span>)</div>
+      <div id="queueList" class="track-list"></div>
     </div>
   </section>
 
-  <!-- PAINEL PRINCIPAL -->
-  <main id="appScreen" class="container hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="logo-sm">♫</div>
-        <div>
-          <h1>SSD Music Admin</h1>
-          <div class="conn-pill">
-            <span id="connDot" class="dot-status"></span>
-            <span id="connText">Verificando Firebase...</span>
-          </div>
+  <!-- MINI PLAYER + MENU INFERIOR -->
+  <div id="bottomBar" class="bottom-fixed hidden">
+    <div class="bottom-inner">
+      <div id="miniPlayer" class="mini-player hidden">
+        <img id="miniThumb" class="mini-thumb" src="" alt="" />
+        <div class="mini-meta">
+          <div id="miniTitle" class="mini-title"></div>
+          <div id="miniSub" class="mini-sub"></div>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <button type="button" class="icon-btn" id="btnRefresh" title="Atualizar">↻</button>
-        <button type="button" class="icon-btn" id="btnSettings" title="Configurações">⚙</button>
-        <button type="button" class="icon-btn" id="btnLock" title="Bloquear painel">🔒</button>
-      </div>
-    </header>
-
-    <div id="configBanner" class="alert-banner hidden">
-      <span>Configure a URL do seu Firebase Realtime Database para sincronizar com o app.</span>
-      <button type="button" id="btnBannerConfig">Configurar</button>
-    </div>
-
-    <!-- RESUMO -->
-    <section class="stats-grid">
-      <div class="stat-card" data-filter="ativo">
-        <div class="stat-num c-green" id="statAtivos">0</div>
-        <div class="stat-label">Ativos</div>
-      </div>
-      <div class="stat-card" data-filter="vencendo">
-        <div class="stat-num c-amber" id="statVencendo">0</div>
-        <div class="stat-label">Vencendo</div>
-      </div>
-      <div class="stat-card" data-filter="vencido">
-        <div class="stat-num c-red" id="statVencidos">0</div>
-        <div class="stat-label">Vencidos</div>
-      </div>
-      <div class="stat-card" data-filter="bloqueado">
-        <div class="stat-num c-purple" id="statBloqueados">0</div>
-        <div class="stat-label">Bloqueados</div>
-      </div>
-    </section>
-
-    <!-- BUSCA + NOVO -->
-    <section class="search-row">
-      <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nome ou telefone..." />
-      <button type="button" class="btn-primary" id="btnNewUser">+ Novo</button>
-    </section>
-
-    <div class="filter-info">
-      <span id="listCount">0 clientes</span>
-      <button type="button" id="btnClearFilter" class="link-btn hidden">Mostrar todos</button>
-    </div>
-
-    <section id="userList" class="user-list"></section>
-  </main>
-
-  <!-- MODAL CADASTRO / EDIÇÃO -->
-  <div id="userModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-title">
-        <span id="userModalTitle">Novo Assinante</span>
-        <button type="button" class="icon-btn" id="closeUserModal">✕</button>
+        <button type="button" id="btnMiniPlay" class="mini-ctrl">▶</button>
+        <button type="button" id="btnMiniNext" class="mini-ctrl">⏭</button>
       </div>
 
-      <input type="hidden" id="editOriginalKey" />
-
-      <div class="field">
-        <label>Nome do Cliente</label>
-        <input type="text" id="inpNome" placeholder="Ex: João Silva" />
-      </div>
-
-      <div class="field">
-        <label>Telefone com DDD (Login no App)</label>
-        <input type="tel" id="inpLogin" placeholder="Ex: 85999990000" />
-      </div>
-
-      <div class="field">
-        <label>Senha / Código de Acesso</label>
-        <div class="inline-row">
-          <input type="text" id="inpSenha" placeholder="Ex: 4829" />
-          <button type="button" class="btn-primary" id="btnGenPass" style="border-radius:12px;">Gerar</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Data de Vencimento</label>
-        <input type="date" id="inpVencimento" />
-        <div class="chip-row">
-          <button type="button" class="quick-chip" data-days="30">+30 dias</button>
-          <button type="button" class="quick-chip" data-days="90">+90 dias</button>
-          <button type="button" class="quick-chip" data-days="365">+1 ano</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Status</label>
-        <select id="inpStatus">
-          <option value="ativo">Ativo</option>
-          <option value="bloqueado">Bloqueado</option>
-        </select>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-full btn-save" id="btnSaveUser">Salvar no Firebase</button>
-        <button type="button" class="btn-full btn-zap-full" id="btnSaveAndZap">Salvar e Enviar no WhatsApp</button>
-        <button type="button" class="btn-full btn-ghost" id="btnCancelUser">Cancelar</button>
-      </div>
+      <nav class="nav-bar">
+        <button type="button" class="nav-item active" data-tab="home"><span class="ico">🏠</span>Novidades</button>
+        <button type="button" class="nav-item" data-tab="podcasts"><span class="ico">🎙️</span>Podcasts</button>
+        <button type="button" class="nav-item" data-tab="radios"><span class="ico">📻</span>Rádios</button>
+        <button type="button" class="nav-item" data-tab="library"><span class="ico">🎵</span>Biblioteca</button>
+      </nav>
     </div>
   </div>
 
-  <!-- MODAL WHATSAPP -->
-  <div id="zapModal" class="modal-backdrop hidden">
+  <!-- MODAL ADICIONAR À PLAYLIST -->
+  <div id="plModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="modal-title">
-        <span>Enviar no WhatsApp</span>
-        <button type="button" class="icon-btn" id="closeZapModal">✕</button>
-      </div>
-      <p id="zapTargetName" style="margin:0 0 14px; color:var(--muted); font-size:13px;"></p>
-      <div class="modal-footer" style="margin-top:0;">
-        <button type="button" class="btn-full btn-zap-full" id="btnZapAccess">Enviar Dados de Acesso (Login + Senha)</button>
-        <button type="button" class="btn-full btn-save" id="btnZapBilling">Enviar Lembrete de Renovação</button>
-        <button type="button" class="btn-full btn-ghost" id="btnCancelZap">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL CONFIGURAÇÕES -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-title">
-        <span>Configurações</span>
-        <button type="button" class="icon-btn" id="closeSettingsModal">✕</button>
-      </div>
-
-      <div class="field">
-        <label>URL do Firebase Realtime Database (sem barra no final)</label>
-        <input type="url" id="cfgFirebaseUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
-      </div>
-
-      <div class="field">
-        <label>Link de Download do APK (opcional, vai na mensagem do WhatsApp)</label>
-        <input type="url" id="cfgApkLink" placeholder="https://github.com/..." />
-      </div>
-
-      <div class="field">
-        <label>PIN do Administrador (4 dígitos)</label>
-        <input type="password" id="cfgAdminPin" maxlength="4" inputmode="numeric" placeholder="1234" />
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-full btn-save" id="btnSaveSettings">Salvar Configurações</button>
-        <button type="button" class="btn-full btn-ghost" id="btnCancelSettings">Fechar</button>
-      </div>
+      <h3 style="margin:0 0 12px; font-size:17px;">Adicionar à Playlist</h3>
+      <div id="plModalList" class="track-list" style="margin-bottom:14px;"></div>
+      <button type="button" id="btnClosePlModal" class="btn-primary" style="background:var(--card); border:1px solid var(--border);">Fechar</button>
     </div>
   </div>
 
@@ -705,34 +890,97 @@
 
   <script>
     // =========================================================================
-    // CONFIGURAÇÃO PADRÃO (pode colar sua URL do Firebase aqui ou na engrenagem)
+    // CONFIGURAÇÃO DO SSD MUSIC PWA (iPHONE)
     // =========================================================================
-    const DEFAULT_FIREBASE_URL = "https://SEU-PROJETO-default-rtdb.firebaseio.com";
-    const DEFAULT_ADMIN_PIN = "1234";
-    const DEFAULT_APK_LINK = "";
+    const FIREBASE_BASE_URL = "https://ssd-music-default-rtdb.firebaseio.com";
 
-    const LS_URL = "ssd_music_admin_fb_url";
-    const LS_PIN = "ssd_music_admin_pin";
-    const LS_APK = "ssd_music_admin_apk";
+    // OPCIONAL (RECOMENDADO): Cole aqui sua chave gratuita da YouTube Data API v3
+    // para buscas instantâneas e 100% estáveis no iPhone.
+    const YOUTUBE_API_KEY = "";
 
-    let usersMap = {};
-    let activeFilter = "todos";
-    let enteredPin = "";
-    let zapCurrentKey = null;
+    const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+    const HEARTBEAT_MS = 60000;
+
+    const HOME_GENRES = [
+      "Para Você", "Forró", "Sertanejo", "Gospel", "Pagode",
+      "Funk", "Rock", "Pop", "MPB", "Eletrônica", "Rap/Trap", "Reggae"
+    ];
+
+    const PIPED_MIRRORS = [
+      "https://pipedapi.kavin.rocks",
+      "https://pipedapi.adminforge.de",
+      "https://api.piped.private.coffee"
+    ];
+
+    const RADIO_MIRRORS = [
+      "https://de1.api.radio-browser.info",
+      "https://at1.api.radio-browser.info",
+      "https://nl1.api.radio-browser.info"
+    ];
+
+    const LS = {
+      DEVICE: "ssd_music_ios_device_id",
+      AUTH: "ssd_music_ios_auth",
+      PROFILE: "ssd_music_ios_profile",
+      FAVS: "ssd_music_ios_favs",
+      PLAYLISTS: "ssd_music_ios_playlists",
+      IOS_TIP: "ssd_music_ios_tip_closed"
+    };
+
+    // Estado global
+    let authSession = null;
+    let userProfile = loadJson(LS.PROFILE, null);
+    let favTracks = loadJson(LS.FAVS, []);
+    let playlists = loadJson(LS.PLAYLISTS, []);
+    let selectedGenre = "Para Você";
+    let activeTab = "home";
+    let librarySub = "playlists";
+    let openedPlaylistId = null;
+
+    let queue = [];
+    let currentIndex = -1;
+    let currentRadio = null;
+    let isPlaying = false;
+    let pendingTrackForPl = null;
+
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingYtLoad = null;
+    let heartbeatTimer = null;
     let toastTimer = null;
 
-    function getFirebaseUrl() {
-      return (localStorage.getItem(LS_URL) || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, "");
+    const radioAudio = document.getElementById("radioAudio");
+
+    // Gera ícone PNG 180x180 para a Tela de Início do iPhone sem precisar de imagem externa
+    (function generateAppleIcon() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, "#7C4DFF");
+        grad.addColorStop(1, "#00E5FF");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 96px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("♫", 90, 96);
+        document.getElementById("appleIconLink").href = c.toDataURL("image/png");
+      } catch (_) {}
+    })();
+
+    // Helpers
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
     }
-    function getAdminPin() {
-      return (localStorage.getItem(LS_PIN) || DEFAULT_ADMIN_PIN).trim();
-    }
-    function getApkLink() {
-      return (localStorage.getItem(LS_APK) ?? DEFAULT_APK_LINK).trim();
-    }
-    function isFirebaseConfigured() {
-      const u = getFirebaseUrl();
-      return u.startsWith("https://") && !u.includes("SEU-PROJETO");
+
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
     }
 
     function showToast(msg) {
@@ -740,7 +988,19 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    const entityDecoder = document.createElement("textarea");
+    function decodeEntities(str) {
+      entityDecoder.innerHTML = String(str || "");
+      return entityDecoder.value;
     }
 
     function normalizeKey(raw) {
@@ -749,491 +1009,878 @@
 
     function todayIso() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function addDaysIso(baseIso, days) {
-      const base = baseIso && /^\d{4}-\d{2}-\d{2}$/.test(baseIso)
-        ? new Date(baseIso + "T12:00:00")
-        : new Date();
-      base.setDate(base.getDate() + days);
-      const y = base.getFullYear();
-      const m = String(base.getMonth() + 1).padStart(2, "0");
-      const d = String(base.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function formatDateBr(iso) {
-      if (!iso || !iso.includes("-")) return "Sem data";
+      if (!iso || !iso.includes("-")) return iso || "";
       const [y, m, d] = iso.split("-");
       return `${d}/${m}/${y}`;
     }
 
-    function daysUntil(iso) {
-      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 9999;
-      const now = new Date(todayIso() + "T12:00:00");
-      const target = new Date(iso + "T12:00:00");
-      return Math.round((target - now) / 86400000);
-    }
-
-    function getUserCategory(u) {
-      const status = String(u.status || "ativo").toLowerCase();
-      if (status !== "ativo") return "bloqueado";
-      const diff = daysUntil(u.vencimento);
-      if (diff < 0) return "vencido";
-      if (diff <= 3) return "vencendo";
-      return "ativo";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // ==================== PIN ====================
-    function updatePinDots() {
-      const dots = document.querySelectorAll("#pinDots .pin-dot");
-      dots.forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
-    }
-
-    function handlePinKey(k) {
-      const err = document.getElementById("pinError");
-      err.textContent = "";
-      if (k === "clear") { enteredPin = ""; updatePinDots(); return; }
-      if (k === "back") { enteredPin = enteredPin.slice(0, -1); updatePinDots(); return; }
-      if (enteredPin.length >= 4) return;
-      enteredPin += k;
-      updatePinDots();
-      if (enteredPin.length === 4) {
-        if (enteredPin === getAdminPin()) {
-          enteredPin = "";
-          updatePinDots();
-          document.getElementById("pinScreen").classList.add("hidden");
-          document.getElementById("appScreen").classList.remove("hidden");
-          loadUsers();
-        } else {
-          err.textContent = "PIN incorreto";
-          setTimeout(() => { enteredPin = ""; updatePinDots(); }, 350);
-        }
+    function getDeviceId() {
+      let id = localStorage.getItem(LS.DEVICE);
+      if (!id) {
+        const rand = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+        id = "ios-" + rand;
+        localStorage.setItem(LS.DEVICE, id);
       }
+      return id;
     }
 
-    document.querySelectorAll(".key-btn").forEach(btn => {
-      btn.addEventListener("click", () => handlePinKey(btn.dataset.key));
-    });
-
-    document.addEventListener("keydown", e => {
-      if (!document.getElementById("pinScreen").classList.contains("hidden")) {
-        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
-        else if (e.key === "Backspace") handlePinKey("back");
-      }
-    });
-
-    // ==================== FIREBASE API ====================
-    function setConnectionStatus(ok, text) {
-      const dot = document.getElementById("connDot");
-      const label = document.getElementById("connText");
-      dot.className = "dot-status " + (ok === true ? "ok" : ok === false ? "err" : "");
-      label.textContent = text;
+    // ==================== AUTH FIREBASE (IGUAL AO ANDROID v10) ====================
+    async function sendHeartbeat(loginKey) {
+      if (!loginKey) return;
+      try {
+        await fetch(`${FIREBASE_BASE_URL}/usuarios/${encodeURIComponent(loginKey)}.json?print=silent`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lastSeen: Date.now() })
+        });
+      } catch (_) {}
     }
 
-    async function loadUsers() {
-      const banner = document.getElementById("configBanner");
-      if (!isFirebaseConfigured()) {
-        banner.classList.remove("hidden");
-        setConnectionStatus(false, "Firebase não configurado");
-        usersMap = {};
-        renderUsers();
-        return;
-      }
-      banner.classList.add("hidden");
-      setConnectionStatus(null, "Sincronizando...");
+    function startHeartbeat() {
+      stopHeartbeat();
+      if (!authSession?.login) return;
+      sendHeartbeat(authSession.login);
+      heartbeatTimer = setInterval(() => {
+        if (authSession?.login) sendHeartbeat(authSession.login);
+      }, HEARTBEAT_MS);
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    }
+
+    async function firebaseLogin(rawLogin, rawPass) {
+      const key = normalizeKey(rawLogin);
+      const pass = String(rawPass || "").trim();
+      if (!key || !pass) return { ok: false, msg: "Informe seu telefone/login e sua senha." };
+
+      const deviceId = getDeviceId();
+      const url = `${FIREBASE_BASE_URL}/usuarios/${encodeURIComponent(key)}.json`;
 
       try {
-        const res = await fetch(`${getFirebaseUrl()}/usuarios.json`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(url);
+        if (!res.ok) return { ok: false, msg: `Erro ao conectar ao servidor (${res.status}).`, net: true };
+        const obj = await res.json();
+        if (!obj) return { ok: false, msg: "Usuário não encontrado. Verifique o número digitado." };
+
+        const savedPass = String(obj.senha || "").trim();
+        const status = String(obj.status || "ativo").trim().toLowerCase();
+        const vencimento = String(obj.vencimento || "").trim();
+        const nome = String(obj.nome || "").trim();
+        const savedDev = String(obj.deviceId || "").trim();
+
+        if (savedPass !== pass) return { ok: false, msg: "Senha incorreta." };
+        if (status !== "ativo") return { ok: false, msg: "Seu acesso está bloqueado. Fale com o suporte SSD Music." };
+        if (vencimento && todayIso() > vencimento) {
+          return { ok: false, msg: `Seu plano venceu em ${formatDateBr(vencimento)}. Renove para continuar.` };
+        }
+
+        if (!savedDev) {
+          const patchRes = await fetch(`${url}?print=silent`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ deviceId, lastSeen: Date.now() })
+          });
+          if (!patchRes.ok) return { ok: false, msg: "Não foi possível vincular este aparelho." };
+        } else if (savedDev !== deviceId) {
+          return { ok: false, msg: "Acesso já vinculado a outro aparelho. Peça a liberação ao suporte." };
+        }
+
+        const session = { login: key, senha: pass, nome, vencimento, lastCheck: Date.now() };
+        saveJson(LS.AUTH, session);
+        return { ok: true, session };
+      } catch {
+        return { ok: false, msg: "Sem conexão com a internet para validar o acesso.", net: true };
+      }
+    }
+
+    async function verifySavedSession() {
+      const saved = loadJson(LS.AUTH, null);
+      if (!saved?.login || !saved?.senha) return { ok: false, msg: "" };
+
+      const check = await firebaseLogin(saved.login, saved.senha);
+      if (check.ok) return check;
+
+      if (check.net) {
+        const withinGrace = (Date.now() - Number(saved.lastCheck || 0)) <= OFFLINE_GRACE_MS;
+        const notExpired = !saved.vencimento || todayIso() <= saved.vencimento;
+        if (withinGrace && notExpired) return { ok: true, session: saved };
+        localStorage.removeItem(LS.AUTH);
+        return { ok: false, msg: "Conecte-se à internet para validar seu plano." };
+      }
+
+      localStorage.removeItem(LS.AUTH);
+      return check;
+    }
+
+    function logoutUser() {
+      stopHeartbeat();
+      pauseAllMedia();
+      localStorage.removeItem(LS.AUTH);
+      authSession = null;
+      showScreen("login");
+    }
+
+    // ==================== NAVEGAÇÃO DE TELAS ====================
+    function showScreen(name) {
+      document.getElementById("checkingScreen").classList.toggle("hidden", name !== "checking");
+      document.getElementById("loginScreen").classList.toggle("hidden", name !== "login");
+      document.getElementById("profileScreen").classList.toggle("hidden", name !== "profile");
+      document.getElementById("appShell").classList.toggle("hidden", name !== "app");
+      document.getElementById("bottomBar").classList.toggle("hidden", name !== "app");
+    }
+
+    function openProfileEditor(isFirstRun) {
+      document.getElementById("profileHeading").textContent = isFirstRun ? "Monte seu perfil musical" : "Editar perfil musical";
+      document.getElementById("btnSkipProfile").textContent = isFirstRun ? "Pular" : "Voltar";
+      document.getElementById("btnSaveProfile").textContent = isFirstRun ? "Começar a ouvir" : "Salvar preferências";
+
+      document.getElementById("accLoginLabel").textContent = `Conta: ${authSession?.login || ""}`;
+      document.getElementById("accValidLabel").textContent = authSession?.vencimento
+        ? `Plano válido até ${formatDateBr(authSession.vencimento)}`
+        : "Acesso ativo";
+
+      document.getElementById("profName").value = userProfile?.name || authSession?.nome || "";
+      document.getElementById("profBands").value = (userProfile?.bands || []).join(", ");
+
+      const selectedSet = new Set(userProfile?.genres || []);
+      const grid = document.getElementById("profileGenresGrid");
+      grid.innerHTML = HOME_GENRES.slice(1).map(g =>
+        `<button type="button" class="pill ${selectedSet.has(g) ? "active" : ""}" data-g="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+      ).join("");
+
+      showScreen("profile");
+    }
+
+    document.getElementById("profileGenresGrid").addEventListener("click", e => {
+      const btn = e.target.closest(".pill");
+      if (btn) btn.classList.toggle("active");
+    });
+
+    document.getElementById("btnSaveProfile").addEventListener("click", () => {
+      const name = document.getElementById("profName").value.trim();
+      const genres = [...document.querySelectorAll("#profileGenresGrid .pill.active")].map(b => b.dataset.g);
+      const bands = document.getElementById("profBands").value.split(",").map(s => s.trim()).filter(Boolean);
+      userProfile = { name, genres, bands };
+      saveJson(LS.PROFILE, userProfile);
+      enterMainApp();
+    });
+
+    document.getElementById("btnSkipProfile").addEventListener("click", () => {
+      if (!userProfile) {
+        userProfile = { name: authSession?.nome || "", genres: [], bands: [] };
+        saveJson(LS.PROFILE, userProfile);
+      }
+      enterMainApp();
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", logoutUser);
+    document.getElementById("btnOpenProfile").addEventListener("click", () => openProfileEditor(false));
+
+    function enterMainApp() {
+      const name = userProfile?.name || authSession?.nome || "";
+      document.getElementById("headerSub").textContent = name ? `Olá, ${name} • iOS` : "SSD Music • iOS";
+      showScreen("app");
+      checkIosInstallHint();
+      renderGenreChips();
+      loadHomeFeed();
+    }
+
+    function checkIosInstallHint() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      const closed = localStorage.getItem(LS.IOS_TIP) === "1";
+      document.getElementById("iosInstallBanner").classList.toggle("hidden", !(isIos && !isStandalone && !closed));
+    }
+
+    document.getElementById("btnCloseIosBanner").addEventListener("click", () => {
+      localStorage.setItem(LS.IOS_TIP, "1");
+      document.getElementById("iosInstallBanner").classList.add("hidden");
+    });
+
+    // ==================== YOUTUBE API / FALLBACK PIPED ====================
+    async function searchYouTube(query, isPodcast = false) {
+      if (YOUTUBE_API_KEY) {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=16&regionCode=BR&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("YT API error");
         const data = await res.json();
-        usersMap = (data && typeof data === "object") ? data : {};
-        setConnectionStatus(true, "Firebase conectado");
-        renderUsers();
-      } catch (e) {
-        setConnectionStatus(false, "Erro ao conectar no Firebase");
-        showToast("Falha ao carregar Firebase. Verifique URL e Regras.");
-      }
-    }
-
-    async function saveUserToFirebase(key, payload) {
-      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      usersMap[key] = payload;
-    }
-
-    async function patchUserInFirebase(key, partial) {
-      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(partial)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      usersMap[key] = { ...(usersMap[key] || {}), ...partial };
-    }
-
-    async function deleteUserFromFirebase(key) {
-      const res = await fetch(`${getFirebaseUrl()}/usuarios/${encodeURIComponent(key)}.json`, {
-        method: "DELETE"
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      delete usersMap[key];
-    }
-
-    // ==================== RENDER ====================
-    function renderUsers() {
-      const entries = Object.entries(usersMap).map(([key, u]) => ({
-        key,
-        nome: u.nome || "Sem nome",
-        senha: u.senha || "",
-        status: u.status || "ativo",
-        vencimento: u.vencimento || "",
-        deviceId: u.deviceId || "",
-        cat: getUserCategory(u)
-      }));
-
-      // Contadores
-      let cAtivos = 0, cVencendo = 0, cVencidos = 0, cBloq = 0;
-      entries.forEach(item => {
-        if (item.cat === "ativo") cAtivos++;
-        else if (item.cat === "vencendo") { cAtivos++; cVencendo++; }
-        else if (item.cat === "vencido") cVencidos++;
-        else if (item.cat === "bloqueado") cBloq++;
-      });
-
-      document.getElementById("statAtivos").textContent = cAtivos;
-      document.getElementById("statVencendo").textContent = cVencendo;
-      document.getElementById("statVencidos").textContent = cVencidos;
-      document.getElementById("statBloqueados").textContent = cBloq;
-
-      // Cards ativos
-      document.querySelectorAll(".stat-card").forEach(card => {
-        card.classList.toggle("active", card.dataset.filter === activeFilter);
-      });
-      document.getElementById("btnClearFilter").classList.toggle("hidden", activeFilter === "todos");
-
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = entries
-        .filter(item => {
-          if (activeFilter === "ativo" && !(item.cat === "ativo" || item.cat === "vencendo")) return false;
-          if (activeFilter === "vencendo" && item.cat !== "vencendo") return false;
-          if (activeFilter === "vencido" && item.cat !== "vencido") return false;
-          if (activeFilter === "bloqueado" && item.cat !== "bloqueado") return false;
-          if (q && !item.nome.toLowerCase().includes(q) && !item.key.toLowerCase().includes(q)) return false;
-          return true;
-        })
-        .sort((a, b) => (a.vencimento || "9999").localeCompare(b.vencimento || "9999"));
-
-      document.getElementById("listCount").textContent =
-        `${filtered.length} cliente${filtered.length === 1 ? "" : "s"}` +
-        (activeFilter !== "todos" ? ` (filtro: ${activeFilter})` : "");
-
-      const container = document.getElementById("userList");
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">Nenhum assinante encontrado.<br>Toque em <strong>+ Novo</strong> para cadastrar o primeiro acesso.</div>`;
-        return;
+        return (data.items || []).filter(i => i.id?.videoId).map(i => ({
+          id: i.id.videoId,
+          title: decodeEntities(i.snippet.title),
+          artist: decodeEntities(i.snippet.channelTitle),
+          thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || "",
+          isPodcast
+        }));
       }
 
-      container.innerHTML = filtered.map(u => {
-        const diff = daysUntil(u.vencimento);
-        let badgeClass = "b-ativo", badgeText = "Ativo";
-        if (u.cat === "bloqueado") { badgeClass = "b-bloqueado"; badgeText = "Bloqueado"; }
-        else if (u.cat === "vencido") { badgeClass = "b-vencido"; badgeText = "Vencido"; }
-        else if (u.cat === "vencendo") { badgeClass = "b-vencendo"; badgeText = diff === 0 ? "Vence hoje" : `Vence em ${diff}d`; }
+      // Fallback público sem chave (Piped)
+      for (const base of PIPED_MIRRORS) {
+        try {
+          const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=videos`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = (data.items || []).filter(i => i.url && i.url.includes("v=")).slice(0, 16);
+          if (items.length) {
+            return items.map(i => {
+              const id = new URL("https://youtube.com" + i.url).searchParams.get("v");
+              return {
+                id,
+                title: i.title || "",
+                artist: i.uploaderName || "",
+                thumb: i.thumbnail || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                isPodcast
+              };
+            }).filter(t => t.id);
+          }
+        } catch (_) {}
+      }
+      throw new Error("NO_SEARCH_PROVIDER");
+    }
 
-        const devLabel = u.deviceId ? "🔒 Aparelho vinculado" : "🔓 Aguardando 1º acesso";
-        const isBlocked = String(u.status).toLowerCase() !== "ativo";
+    async function searchYouTubePlaylists(query) {
+      if (YOUTUBE_API_KEY) {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=playlist&maxResults=10&regionCode=BR&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data.items || []).filter(i => i.id?.playlistId).map(i => ({
+          id: i.id.playlistId,
+          title: decodeEntities(i.snippet.title),
+          artist: decodeEntities(i.snippet.channelTitle),
+          thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || ""
+        }));
+      }
 
-        return `
-          <article class="user-card" data-key="${escapeHtml(u.key)}">
-            <div class="user-head">
-              <div>
-                <div class="user-name">${escapeHtml(u.nome)}</div>
-                <div class="user-phone">📱 ${escapeHtml(u.key)}</div>
+      for (const base of PIPED_MIRRORS) {
+        try {
+          const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=playlists`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = (data.items || []).filter(i => i.url && i.url.includes("list=")).slice(0, 10);
+          if (items.length) {
+            return items.map(i => {
+              const id = new URL("https://youtube.com" + i.url).searchParams.get("list");
+              return { id, title: i.name || i.title || "", artist: i.uploaderName || "", thumb: i.thumbnail || "" };
+            }).filter(p => p.id);
+          }
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    // ==================== RÁDIOS (RADIO BROWSER API - SEM CHAVE) ====================
+    async function fetchRadios(searchTerm = "") {
+      const path = searchTerm
+        ? `/json/stations/search?countrycode=BR&name=${encodeURIComponent(searchTerm)}&order=clickcount&reverse=true&limit=35&hidebroken=true`
+        : `/json/stations/search?countrycode=BR&order=clickcount&reverse=true&limit=35&hidebroken=true`;
+
+      for (const base of RADIO_MIRRORS) {
+        try {
+          const res = await fetch(base + path);
+          if (!res.ok) continue;
+          const list = await res.json();
+          return (list || []).filter(s => s.url_resolved && s.url_resolved.startsWith("https://")).map(s => ({
+            name: s.name || "Rádio",
+            state: s.state || "Brasil",
+            tags: s.tags || "",
+            streamUrl: s.url_resolved,
+            favicon: s.favicon || ""
+          }));
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    // ==================== HOME / FEED ====================
+    function renderGenreChips() {
+      const el = document.getElementById("genreChips");
+      el.innerHTML = HOME_GENRES.map(g =>
+        `<button type="button" class="pill ${selectedGenre === g ? "active" : ""}" data-genre="${escapeHtml(g)}">${escapeHtml(g)}</button>`
+      ).join("");
+    }
+
+    document.getElementById("genreChips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-genre]");
+      if (!btn) return;
+      selectedGenre = btn.dataset.genre;
+      renderGenreChips();
+      loadHomeFeed();
+    });
+
+    let homeCacheSongs = [];
+    let homeCacheMixes = [];
+
+    async function loadHomeFeed(searchOverride = "") {
+      const box = document.getElementById("homeContent");
+      box.innerHTML = `<div class="spinner"></div>`;
+
+      let songsQuery = "músicas em alta lançamentos Brasil";
+      let mixesQuery = "mix sucessos Brasil";
+      let bannerTag = selectedGenre.toUpperCase();
+      let bannerTitle = "As mais tocadas agora no Brasil";
+
+      if (searchOverride) {
+        songsQuery = searchOverride;
+        mixesQuery = `${searchOverride} album mix`;
+      } else if (selectedGenre !== "Para Você") {
+        songsQuery = `músicas ${selectedGenre} em alta`;
+        mixesQuery = `as melhores de ${selectedGenre} mix`;
+        bannerTitle = `As melhores de ${selectedGenre} agora`;
+      } else if (userProfile && (userProfile.genres?.length || userProfile.bands?.length)) {
+        const gTerm = (userProfile.genres || []).slice(0, 2).join(" ");
+        const bTerm = (userProfile.bands || []).slice(0, 2).join(" ");
+        songsQuery = `novidades músicas ${bTerm || gTerm}`;
+        mixesQuery = `mix álbum ${gTerm || bTerm}`;
+        bannerTitle = "Novidades escolhidas no seu estilo";
+      }
+
+      try {
+        const [songs, mixes] = await Promise.all([
+          searchYouTube(songsQuery, false),
+          searchYouTubePlaylists(mixesQuery)
+        ]);
+        homeCacheSongs = songs;
+        homeCacheMixes = mixes;
+
+        let html = "";
+        if (!searchOverride && songs.length) {
+          html += `
+            <div class="hero-card">
+              <div style="flex:1; min-width:0;">
+                <div class="hero-tag">${escapeHtml(bannerTag)}</div>
+                <div class="hero-title">${escapeHtml(bannerTitle)}</div>
+                <button type="button" class="hero-btn" id="btnHeroPlay">▶ Ouvir agora</button>
               </div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
+              <img class="hero-thumb" src="${escapeHtml(songs[0].thumb)}" alt="" />
             </div>
+          `;
+        }
 
-            <div class="meta-row">
-              <span class="meta-pill copyable" data-action="copy-pass" data-pass="${escapeHtml(u.senha)}">🔑 Senha: ${escapeHtml(u.senha)}</span>
-              <span class="meta-pill">📅 ${formatDateBr(u.vencimento)}</span>
-              <span class="meta-pill">${devLabel}</span>
+        if (mixes.length) {
+          html += `<div class="section-title">${searchOverride ? "Álbuns & Playlists" : "Álbuns & Mixes para você"}</div>`;
+          html += `<div class="scroll-row" id="mixesRow">` + mixes.map((m, idx) => `
+            <div class="album-card" data-mix-idx="${idx}">
+              <div class="album-cover-wrap">
+                <img src="${escapeHtml(m.thumb)}" alt="" />
+                <span class="album-badge">${searchOverride ? "ÁLBUM" : "MIX"}</span>
+              </div>
+              <div class="album-title">${escapeHtml(m.title)}</div>
+              <div class="album-sub">${escapeHtml(m.artist)}</div>
             </div>
+          `).join("") + `</div>`;
+        }
 
-            <div class="actions-grid">
-              <button type="button" class="act-btn act-renew" data-action="renew">+30d</button>
-              <button type="button" class="act-btn ${isBlocked ? "act-unblock" : "act-block"}" data-action="toggle-block">${isBlocked ? "Liberar" : "Bloquear"}</button>
-              <button type="button" class="act-btn" data-action="reset-device">Trocar Cel.</button>
-              <button type="button" class="act-btn act-zap" data-action="zap">WhatsApp</button>
-              <button type="button" class="act-btn" data-action="edit">Editar</button>
-              <button type="button" class="act-btn act-del" data-action="delete">Excluir</button>
+        html += `<div class="section-title">${searchOverride ? "Músicas" : "Novidades & Em Alta"}</div>`;
+        html += `<div class="track-list" id="homeSongsList">${renderTrackRowsHtml(songs, "home")}</div>`;
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `
+          <div class="empty-msg">
+            Não foi possível carregar o catálogo do YouTube agora.<br />
+            ${!YOUTUBE_API_KEY ? "Adicione sua chave gratuita em <strong>YOUTUBE_API_KEY</strong> no index.html para buscas 100% estáveis.<br />" : ""}
+            Enquanto isso, a aba <strong>Rádios</strong> funciona normalmente ao vivo!
+          </div>
+        `;
+      }
+    }
+
+    function renderTrackRowsHtml(tracks, source) {
+      if (!tracks.length) return `<div class="empty-msg">Nenhum resultado encontrado.</div>`;
+      const curId = (!currentRadio && queue[currentIndex]) ? queue[currentIndex].id : null;
+      return tracks.map((t, idx) => {
+        const isCur = t.id === curId;
+        const isFav = favTracks.some(f => f.id === t.id);
+        return `
+          <div class="track-row ${isCur ? "current" : ""}" data-play-src="${source}" data-play-idx="${idx}">
+            <img class="track-thumb" src="${escapeHtml(t.thumb)}" alt="" />
+            <div class="track-info">
+              <div class="track-title">${escapeHtml(t.title)}</div>
+              <div class="track-artist">${escapeHtml(t.artist)}</div>
             </div>
-          </article>
+            <div class="row-actions">
+              <button type="button" class="row-btn" data-add-pl="${source}:${idx}" title="Playlist">＋</button>
+              <button type="button" class="row-btn ${isFav ? "fav-on" : ""}" data-fav="${source}:${idx}" title="Favoritar">${isFav ? "♥" : "♡"}</button>
+            </div>
+          </div>
         `;
       }).join("");
     }
 
-    // ==================== AÇÕES DOS CARDS ====================
-    document.getElementById("userList").addEventListener("click", async e => {
-      const target = e.target.closest("[data-action]");
-      if (!target) return;
-      const card = target.closest(".user-card");
-      const key = card?.dataset.key;
-      const action = target.dataset.action;
-      if (!key || !usersMap[key]) return;
+    // ==================== YOUTUBE PLAYER & RÁDIO ====================
+    function loadYouTubeIframeApi() {
+      if (window.YT?.Player) { initYtPlayer(); return; }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
 
-      const u = usersMap[key];
+    window.onYouTubeIframeAPIReady = function () { initYtPlayer(); };
 
-      if (action === "copy-pass") {
-        try {
-          await navigator.clipboard.writeText(target.dataset.pass || "");
-          showToast("Senha copiada!");
-        } catch {
-          showToast("Senha: " + (target.dataset.pass || ""));
+    function initYtPlayer() {
+      if (ytPlayer) return;
+      ytPlayer = new YT.Player("ytPlayerFrame", {
+        width: "100%",
+        height: "100%",
+        playerVars: { autoplay: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (pendingYtLoad) {
+              const fn = pendingYtLoad;
+              pendingYtLoad = null;
+              fn();
+            }
+          },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; updatePlayerUI(); }
+            else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; updatePlayerUI(); }
+            else if (e.data === YT.PlayerState.ENDED && !currentRadio) { playNext(); }
+          }
         }
-        return;
-      }
-
-      if (action === "renew") {
-        const base = daysUntil(u.vencimento) >= 0 ? u.vencimento : todayIso();
-        const novoVenc = addDaysIso(base, 30);
-        try {
-          await patchUserInFirebase(key, { vencimento: novoVenc, status: "ativo" });
-          renderUsers();
-          showToast(`Renovado até ${formatDateBr(novoVenc)}`);
-        } catch { showToast("Erro ao renovar."); }
-        return;
-      }
-
-      if (action === "toggle-block") {
-        const novoStatus = String(u.status).toLowerCase() === "ativo" ? "bloqueado" : "ativo";
-        try {
-          await patchUserInFirebase(key, { status: novoStatus });
-          renderUsers();
-          showToast(novoStatus === "ativo" ? "Acesso liberado!" : "Acesso bloqueado!");
-        } catch { showToast("Erro ao atualizar status."); }
-        return;
-      }
-
-      if (action === "reset-device") {
-        if (!confirm(`Liberar troca de aparelho para ${u.nome || key}?`)) return;
-        try {
-          await patchUserInFirebase(key, { deviceId: "" });
-          renderUsers();
-          showToast("Aparelho liberado para novo login!");
-        } catch { showToast("Erro ao liberar aparelho."); }
-        return;
-      }
-
-      if (action === "zap") {
-        zapCurrentKey = key;
-        document.getElementById("zapTargetName").textContent = `${u.nome || "Cliente"} (${key})`;
-        document.getElementById("zapModal").classList.remove("hidden");
-        return;
-      }
-
-      if (action === "edit") {
-        openUserModal(key);
-        return;
-      }
-
-      if (action === "delete") {
-        if (!confirm(`Excluir definitivamente ${u.nome || key}?`)) return;
-        try {
-          await deleteUserFromFirebase(key);
-          renderUsers();
-          showToast("Assinante excluído.");
-        } catch { showToast("Erro ao excluir."); }
-      }
-    });
-
-    // ==================== WHATSAPP ====================
-    function openWhatsApp(key, type) {
-      const u = usersMap[key];
-      if (!u) return;
-      const digits = key.replace(/\D/g, "");
-      const phone = digits.length <= 11 ? "55" + digits : digits;
-      const apk = getApkLink();
-
-      let msg = "";
-      if (type === "access") {
-        msg = `🎵 *SSD Music — Dados de Acesso*\n\n` +
-          `Olá, *${u.nome || "cliente"}*! Seu acesso está liberado:\n\n` +
-          `📱 *Login:* ${key}\n` +
-          `🔑 *Senha:* ${u.senha}\n` +
-          `📅 *Validade:* ${formatDateBr(u.vencimento)}\n` +
-          (apk ? `\n📥 *Baixar App:* ${apk}\n` : "") +
-          `\n⚠️ _Acesso individual liberado para 1 aparelho._`;
-      } else {
-        msg = `🎵 *SSD Music — Aviso de Renovação*\n\n` +
-          `Olá, *${u.nome || "cliente"}*!\n` +
-          `Seu acesso ao SSD Music vence em *${formatDateBr(u.vencimento)}*.\n\n` +
-          `Responda esta mensagem para renovar por mais 30 dias sem interrupção.`;
-      }
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+      });
     }
 
-    document.getElementById("btnZapAccess").addEventListener("click", () => {
-      if (zapCurrentKey) openWhatsApp(zapCurrentKey, "access");
-      document.getElementById("zapModal").classList.add("hidden");
-    });
-    document.getElementById("btnZapBilling").addEventListener("click", () => {
-      if (zapCurrentKey) openWhatsApp(zapCurrentKey, "billing");
-      document.getElementById("zapModal").classList.add("hidden");
-    });
-    document.getElementById("closeZapModal").addEventListener("click", () => document.getElementById("zapModal").classList.add("hidden"));
-    document.getElementById("btnCancelZap").addEventListener("click", () => document.getElementById("zapModal").classList.add("hidden"));
-
-    // ==================== MODAL CADASTRO ====================
-    function openUserModal(editKey = null) {
-      if (!isFirebaseConfigured()) {
-        openSettingsModal();
-        showToast("Configure a URL do Firebase primeiro.");
-        return;
-      }
-      const isEdit = Boolean(editKey && usersMap[editKey]);
-      document.getElementById("userModalTitle").textContent = isEdit ? "Editar Assinante" : "Novo Assinante";
-      document.getElementById("editOriginalKey").value = isEdit ? editKey : "";
-
-      if (isEdit) {
-        const u = usersMap[editKey];
-        document.getElementById("inpNome").value = u.nome || "";
-        document.getElementById("inpLogin").value = editKey;
-        document.getElementById("inpSenha").value = u.senha || "";
-        document.getElementById("inpVencimento").value = u.vencimento || addDaysIso(todayIso(), 30);
-        document.getElementById("inpStatus").value = (u.status || "ativo").toLowerCase();
-      } else {
-        document.getElementById("inpNome").value = "";
-        document.getElementById("inpLogin").value = "";
-        document.getElementById("inpSenha").value = String(Math.floor(1000 + Math.random() * 9000));
-        document.getElementById("inpVencimento").value = addDaysIso(todayIso(), 30);
-        document.getElementById("inpStatus").value = "ativo";
-      }
-
-      document.getElementById("userModal").classList.remove("hidden");
+    function pauseAllMedia() {
+      radioAudio.pause();
+      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      isPlaying = false;
+      updatePlayerUI();
     }
 
-    async function handleSaveUser(sendZapAfter) {
-      const originalKey = document.getElementById("editOriginalKey").value.trim();
-      const nome = document.getElementById("inpNome").value.trim();
-      const key = normalizeKey(document.getElementById("inpLogin").value);
-      const senha = document.getElementById("inpSenha").value.trim();
-      const vencimento = document.getElementById("inpVencimento").value.trim();
-      const status = document.getElementById("inpStatus").value;
+    function playQueue(list, idx) {
+      if (!list.length || idx < 0 || idx >= list.length) return;
+      radioAudio.pause();
+      currentRadio = null;
+      queue = list.slice();
+      currentIndex = idx;
+      const track = queue[currentIndex];
 
-      if (!key || !senha || !vencimento) {
-        showToast("Preencha telefone/login, senha e vencimento.");
+      const run = () => ytPlayer.loadVideoById(track.id);
+      if (ytReady) run(); else { pendingYtLoad = run; loadYouTubeIframeApi(); }
+
+      isPlaying = true;
+      updatePlayerUI();
+      openPlayerSheet();
+    }
+
+    function playYouTubePlaylist(pl) {
+      radioAudio.pause();
+      currentRadio = null;
+      queue = [{ id: pl.id, title: pl.title, artist: pl.artist || "Mix / Álbum", thumb: pl.thumb, isPlaylist: true }];
+      currentIndex = 0;
+
+      const run = () => ytPlayer.loadPlaylist({ list: pl.id, listType: "playlist", index: 0 });
+      if (ytReady) run(); else { pendingYtLoad = run; loadYouTubeIframeApi(); }
+
+      isPlaying = true;
+      updatePlayerUI();
+      openPlayerSheet();
+    }
+
+    function playRadioStation(station) {
+      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      closePlayerSheet();
+      currentRadio = station;
+      radioAudio.src = station.streamUrl;
+      radioAudio.play().then(() => {
+        isPlaying = true;
+        updatePlayerUI();
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: station.name,
+            artist: `Rádio ao vivo • ${station.state}`,
+            album: "SSD Music",
+            artwork: station.favicon ? [{ src: station.favicon, sizes: "192x192", type: "image/png" }] : []
+          });
+          navigator.mediaSession.setActionHandler("play", () => { radioAudio.play(); isPlaying = true; updatePlayerUI(); });
+          navigator.mediaSession.setActionHandler("pause", () => { radioAudio.pause(); isPlaying = false; updatePlayerUI(); });
+        }
+      }).catch(() => showToast("Esta rádio não respondeu agora. Tente outra."));
+      renderRadiosList();
+    }
+
+    function togglePlayPause() {
+      if (currentRadio) {
+        if (radioAudio.paused) { radioAudio.play(); isPlaying = true; }
+        else { radioAudio.pause(); isPlaying = false; }
+        updatePlayerUI();
         return;
       }
+      if (!ytPlayer || !ytReady) return;
+      const st = ytPlayer.getPlayerState();
+      if (st === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    }
 
-      const existingDevice = (originalKey && usersMap[originalKey]?.deviceId)
-        || (usersMap[key]?.deviceId)
-        || "";
+    function playNext() {
+      if (currentRadio) return;
+      if (queue[currentIndex]?.isPlaylist && ytReady) { ytPlayer.nextVideo(); return; }
+      if (currentIndex + 1 < queue.length) playQueue(queue, currentIndex + 1);
+    }
 
-      const payload = {
-        nome: nome || key,
-        senha,
-        status,
-        vencimento,
-        deviceId: existingDevice
-      };
+    function playPrev() {
+      if (currentRadio) return;
+      if (queue[currentIndex]?.isPlaylist && ytReady) { ytPlayer.previousVideo(); return; }
+      if (currentIndex > 0) playQueue(queue, currentIndex - 1);
+    }
 
+    function openPlayerSheet() {
+      if (currentRadio) return;
+      const host = document.getElementById("ytHostWrap");
+      document.getElementById("ytSheetSlot").appendChild(host);
+      host.classList.add("visible-in-sheet");
+      document.getElementById("playerSheet").classList.add("open");
+      updatePlayerUI();
+    }
+
+    function closePlayerSheet() {
+      document.getElementById("playerSheet").classList.remove("open");
+      const host = document.getElementById("ytHostWrap");
+      host.classList.remove("visible-in-sheet");
+      document.body.appendChild(host);
+    }
+
+    function updatePlayerUI() {
+      const mini = document.getElementById("miniPlayer");
+      const hasMedia = Boolean(currentRadio || queue[currentIndex]);
+      mini.classList.toggle("hidden", !hasMedia);
+      if (!hasMedia) return;
+
+      const title = currentRadio ? currentRadio.name : queue[currentIndex].title;
+      const sub = currentRadio ? `AO VIVO • ${currentRadio.state}` : queue[currentIndex].artist;
+      const thumb = currentRadio ? (currentRadio.favicon || "") : (queue[currentIndex].thumb || "");
+
+      document.getElementById("miniThumb").src = thumb;
+      document.getElementById("miniTitle").textContent = title;
+      const miniSub = document.getElementById("miniSub");
+      miniSub.textContent = sub;
+      miniSub.classList.toggle("live", Boolean(currentRadio));
+
+      document.getElementById("btnMiniPlay").textContent = isPlaying ? "⏸" : "▶";
+      document.getElementById("btnMiniNext").classList.toggle("hidden", Boolean(currentRadio));
+
+      if (!currentRadio && queue[currentIndex]) {
+        const cur = queue[currentIndex];
+        document.getElementById("sheetTitle").textContent = cur.title;
+        document.getElementById("sheetArtist").textContent = cur.artist;
+        document.getElementById("btnBigPlay").textContent = isPlaying ? "⏸" : "▶";
+        const isFav = favTracks.some(f => f.id === cur.id);
+        const favBtn = document.getElementById("btnSheetFav");
+        favBtn.textContent = isFav ? "♥" : "♡";
+        favBtn.style.color = isFav ? "#FF5252" : "#fff";
+
+        document.getElementById("queueCount").textContent = queue.length;
+        document.getElementById("queueList").innerHTML = queue.map((t, idx) => `
+          <div class="track-row ${idx === currentIndex ? "current" : ""}" data-queue-idx="${idx}">
+            <span style="width:22px; color:var(--muted); font-weight:700; font-size:12px;">${idx + 1}.</span>
+            <div class="track-info">
+              <div class="track-title">${escapeHtml(t.title)}</div>
+              <div class="track-artist">${escapeHtml(t.artist)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // ==================== PODCASTS / RÁDIOS / BIBLIOTECA ====================
+    let podcastsCache = [];
+    let radiosCache = [];
+
+    async function loadPodcasts(term = "podcast Brasil completo") {
+      const el = document.getElementById("podcastsList");
+      el.innerHTML = `<div class="spinner"></div>`;
       try {
-        await saveUserToFirebase(key, payload);
-        if (originalKey && originalKey !== key) {
-          await deleteUserFromFirebase(originalKey);
-        }
-        document.getElementById("userModal").classList.add("hidden");
-        renderUsers();
-        showToast("Salvo no Firebase!");
-        if (sendZapAfter) openWhatsApp(key, "access");
+        podcastsCache = await searchYouTube(term, true);
+        el.innerHTML = renderTrackRowsHtml(podcastsCache, "podcasts");
       } catch {
-        showToast("Erro ao salvar no Firebase.");
+        el.innerHTML = `<div class="empty-msg">Não foi possível carregar podcasts agora.</div>`;
       }
     }
 
-    document.getElementById("btnNewUser").addEventListener("click", () => openUserModal(null));
-    document.getElementById("btnSaveUser").addEventListener("click", () => handleSaveUser(false));
-    document.getElementById("btnSaveAndZap").addEventListener("click", () => handleSaveUser(true));
-    document.getElementById("closeUserModal").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
-    document.getElementById("btnCancelUser").addEventListener("click", () => document.getElementById("userModal").classList.add("hidden"));
-
-    document.getElementById("btnGenPass").addEventListener("click", () => {
-      document.getElementById("inpSenha").value = String(Math.floor(1000 + Math.random() * 9000));
-    });
-
-    document.querySelectorAll(".quick-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const days = parseInt(btn.dataset.days, 10);
-        document.getElementById("inpVencimento").value = addDaysIso(todayIso(), days);
-      });
-    });
-
-    // ==================== CONFIGURAÇÕES ====================
-    function openSettingsModal() {
-      document.getElementById("cfgFirebaseUrl").value = isFirebaseConfigured() ? getFirebaseUrl() : "";
-      document.getElementById("cfgApkLink").value = getApkLink();
-      document.getElementById("cfgAdminPin").value = getAdminPin();
-      document.getElementById("settingsModal").classList.remove("hidden");
+    async function loadRadios(term = "") {
+      const el = document.getElementById("radiosList");
+      el.innerHTML = `<div class="spinner"></div>`;
+      radiosCache = await fetchRadios(term);
+      renderRadiosList();
     }
 
-    document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
-    document.getElementById("btnBannerConfig").addEventListener("click", openSettingsModal);
-    document.getElementById("closeSettingsModal").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
-    document.getElementById("btnCancelSettings").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+    function renderRadiosList() {
+      const el = document.getElementById("radiosList");
+      if (!radiosCache.length) {
+        el.innerHTML = `<div class="empty-msg">Nenhuma rádio encontrada. Tente outro termo.</div>`;
+        return;
+      }
+      el.innerHTML = radiosCache.map((r, idx) => {
+        const isCur = currentRadio && currentRadio.streamUrl === r.streamUrl;
+        return `
+          <div class="track-row ${isCur ? "current" : ""}" data-radio-idx="${idx}">
+            <img class="track-thumb" src="${escapeHtml(r.favicon)}" onerror="this.style.opacity=0.2" alt="" />
+            <div class="track-info">
+              <div class="track-title">${escapeHtml(r.name)}</div>
+              <div class="track-artist">${escapeHtml([r.state, r.tags].filter(Boolean).join(" • "))}</div>
+            </div>
+            <span class="live-pill">AO VIVO</span>
+          </div>
+        `;
+      }).join("");
+    }
 
-    document.getElementById("btnSaveSettings").addEventListener("click", () => {
-      const url = document.getElementById("cfgFirebaseUrl").value.trim().replace(/\/+$/, "");
-      const apk = document.getElementById("cfgApkLink").value.trim();
-      const pin = document.getElementById("cfgAdminPin").value.trim();
+    function renderLibrary() {
+      const box = document.getElementById("libraryContent");
+      if (openedPlaylistId) {
+        const pl = playlists.find(p => p.id === openedPlaylistId);
+        if (!pl) { openedPlaylistId = null; renderLibrary(); return; }
+        box.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <button type="button" id="btnBackPl" class="pill">← Voltar</button>
+            <button type="button" id="btnDelPl" style="background:none; border:none; color:#FF6B6B; font-weight:700; cursor:pointer;">Excluir</button>
+          </div>
+          <h2 style="margin:0 0 4px;">${escapeHtml(pl.name)}</h2>
+          <p style="margin:0 0 12px; color:var(--muted); font-size:12px;">${pl.tracks.length} músicas</p>
+          <div class="track-list">${renderTrackRowsHtml(pl.tracks, "playlist")}</div>
+        `;
+        return;
+      }
 
-      if (url) localStorage.setItem(LS_URL, url);
-      localStorage.setItem(LS_APK, apk);
-      if (/^\d{4}$/.test(pin)) localStorage.setItem(LS_PIN, pin);
-      else if (pin) { showToast("O PIN deve ter exatamente 4 números."); return; }
+      if (librarySub === "playlists") {
+        if (!playlists.length) {
+          box.innerHTML = `<div class="empty-msg">Nenhuma playlist criada ainda. Toque em <strong>+ Nova Playlist</strong>.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="track-list">` + playlists.map(pl => `
+          <div class="track-row" data-open-pl="${escapeHtml(pl.id)}">
+            <div class="logo-sm">♫</div>
+            <div class="track-info">
+              <div class="track-title">${escapeHtml(pl.name)}</div>
+              <div class="track-artist">${pl.tracks.length} músicas</div>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+      } else {
+        box.innerHTML = `<div class="track-list">${renderTrackRowsHtml(favTracks, "favorites")}</div>`;
+      }
+    }
 
-      document.getElementById("settingsModal").classList.add("hidden");
-      showToast("Configurações salvas!");
-      loadUsers();
+    function getListBySource(src) {
+      if (src === "home") return homeCacheSongs;
+      if (src === "podcasts") return podcastsCache;
+      if (src === "favorites") return favTracks;
+      if (src === "playlist") return (playlists.find(p => p.id === openedPlaylistId)?.tracks) || [];
+      return [];
+    }
+
+    function toggleFavorite(track) {
+      if (!track || track.isPlaylist) return;
+      if (favTracks.some(f => f.id === track.id)) {
+        favTracks = favTracks.filter(f => f.id !== track.id);
+        showToast("Removida das favoritas");
+      } else {
+        favTracks = [track, ...favTracks];
+        showToast("Salva nas favoritas!");
+      }
+      saveJson(LS.FAVS, favTracks);
+      if (activeTab === "library") renderLibrary();
+      updatePlayerUI();
+    }
+
+    // ==================== EVENTOS GERAIS ====================
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const btn = document.getElementById("btnLogin");
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      const res = await firebaseLogin(
+        document.getElementById("inpLogin").value,
+        document.getElementById("inpSenha").value
+      );
+
+      btn.disabled = false;
+      btn.textContent = "Entrar";
+
+      if (!res.ok) { err.textContent = res.msg; return; }
+      authSession = res.session;
+      startHeartbeat();
+      loadYouTubeIframeApi();
+      if (!userProfile) openProfileEditor(true);
+      else enterMainApp();
     });
 
-    // ==================== FILTROS E TOPO ====================
-    document.querySelectorAll(".stat-card").forEach(card => {
-      card.addEventListener("click", () => {
-        const f = card.dataset.filter;
-        activeFilter = activeFilter === f ? "todos" : f;
-        renderUsers();
+    // Abas inferiores
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        openedPlaylistId = null;
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("tabHome").classList.toggle("hidden", activeTab !== "home");
+        document.getElementById("tabPodcasts").classList.toggle("hidden", activeTab !== "podcasts");
+        document.getElementById("tabRadios").classList.toggle("hidden", activeTab !== "radios");
+        document.getElementById("tabLibrary").classList.toggle("hidden", activeTab !== "library");
+
+        if (activeTab === "podcasts" && !podcastsCache.length) loadPodcasts();
+        if (activeTab === "radios" && !radiosCache.length) loadRadios();
+        if (activeTab === "library") renderLibrary();
       });
     });
 
-    document.getElementById("btnClearFilter").addEventListener("click", () => {
-      activeFilter = "todos";
-      renderUsers();
+    // Busca Home
+    const homeInput = document.getElementById("homeSearchInput");
+    const homeClear = document.getElementById("homeSearchClear");
+    homeInput.addEventListener("input", () => homeClear.classList.toggle("hidden", !homeInput.value));
+    homeInput.addEventListener("keydown", e => { if (e.key === "Enter") loadHomeFeed(homeInput.value.trim()); });
+    document.getElementById("homeSearchBtn").addEventListener("click", () => loadHomeFeed(homeInput.value.trim()));
+    homeClear.addEventListener("click", () => { homeInput.value = ""; homeClear.classList.add("hidden"); loadHomeFeed(); });
+    document.getElementById("btnRefreshHome").addEventListener("click", () => loadHomeFeed(homeInput.value.trim()));
+
+    // Busca Podcasts e Rádios
+    document.getElementById("podSearchBtn").addEventListener("click", () => {
+      const q = document.getElementById("podSearchInput").value.trim();
+      loadPodcasts(q ? `${q} podcast` : "podcast Brasil completo");
+    });
+    document.getElementById("radioSearchBtn").addEventListener("click", () => {
+      loadRadios(document.getElementById("radioSearchInput").value.trim());
     });
 
-    document.getElementById("searchInput").addEventListener("input", renderUsers);
-    document.getElementById("btnRefresh").addEventListener("click", loadUsers);
-    document.getElementById("btnLock").addEventListener("click", () => {
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("pinScreen").classList.remove("hidden");
+    // Cliques delegados no conteúdo principal
+    document.getElementById("appShell").addEventListener("click", e => {
+      if (e.target.closest("#btnHeroPlay")) { playQueue(homeCacheSongs, 0); return; }
+
+      const mixCard = e.target.closest("[data-mix-idx]");
+      if (mixCard) {
+        const pl = homeCacheMixes[Number(mixCard.dataset.mixIdx)];
+        if (pl) playYouTubePlaylist(pl);
+        return;
+      }
+
+      const favBtn = e.target.closest("[data-fav]");
+      if (favBtn) {
+        const [src, i] = favBtn.dataset.fav.split(":");
+        const track = getListBySource(src)[Number(i)];
+        toggleFavorite(track);
+        favBtn.classList.toggle("fav-on", favTracks.some(f => f.id === track?.id));
+        favBtn.textContent = favTracks.some(f => f.id === track?.id) ? "♥" : "♡";
+        return;
+      }
+
+      const addPlBtn = e.target.closest("[data-add-pl]");
+      if (addPlBtn) {
+        const [src, i] = addPlBtn.dataset.addPl.split(":");
+        pendingTrackForPl = getListBySource(src)[Number(i)];
+        const box = document.getElementById("plModalList");
+        if (!playlists.length) {
+          box.innerHTML = `<div class="empty-msg">Crie uma playlist na aba Biblioteca primeiro.</div>`;
+        } else {
+          box.innerHTML = playlists.map(pl =>
+            `<div class="track-row" data-pick-pl="${escapeHtml(pl.id)}"><div class="track-title">🎵 ${escapeHtml(pl.name)}</div></div>`
+          ).join("");
+        }
+        document.getElementById("plModal").classList.remove("hidden");
+        return;
+      }
+
+      const playRow = e.target.closest("[data-play-src]");
+      if (playRow) {
+        const list = getListBySource(playRow.dataset.playSrc);
+        playQueue(list, Number(playRow.dataset.playIdx));
+        return;
+      }
+
+      const radioRow = e.target.closest("[data-radio-idx]");
+      if (radioRow) {
+        const st = radiosCache[Number(radioRow.dataset.radioIdx)];
+        if (st) playRadioStation(st);
+        return;
+      }
+
+      const openPl = e.target.closest("[data-open-pl]");
+      if (openPl) { openedPlaylistId = openPl.dataset.openPl; renderLibrary(); return; }
+
+      if (e.target.closest("#btnBackPl")) { openedPlaylistId = null; renderLibrary(); return; }
+      if (e.target.closest("#btnDelPl")) {
+        playlists = playlists.filter(p => p.id !== openedPlaylistId);
+        saveJson(LS.PLAYLISTS, playlists);
+        openedPlaylistId = null;
+        renderLibrary();
+        showToast("Playlist apagada");
+      }
     });
+
+    // Biblioteca abas e nova playlist
+    document.querySelectorAll("[data-lib]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        librarySub = btn.dataset.lib;
+        openedPlaylistId = null;
+        document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b === btn));
+        renderLibrary();
+      });
+    });
+
+    document.getElementById("btnNewPlaylist").addEventListener("click", () => {
+      const name = prompt("Nome da nova playlist:");
+      if (!name || !name.trim()) return;
+      playlists = [{ id: String(Date.now()), name: name.trim(), tracks: [] }, ...playlists];
+      saveJson(LS.PLAYLISTS, playlists);
+      renderLibrary();
+      showToast("Playlist criada!");
+    });
+
+    document.getElementById("plModalList").addEventListener("click", e => {
+      const row = e.target.closest("[data-pick-pl]");
+      if (!row || !pendingTrackForPl) return;
+      playlists = playlists.map(pl => {
+        if (pl.id === row.dataset.pickPl && !pl.tracks.some(t => t.id === pendingTrackForPl.id)) {
+          return { ...pl, tracks: [...pl.tracks, pendingTrackForPl] };
+        }
+        return pl;
+      });
+      saveJson(LS.PLAYLISTS, playlists);
+      document.getElementById("plModal").classList.add("hidden");
+      showToast("Adicionada à playlist!");
+    });
+
+    document.getElementById("btnClosePlModal").addEventListener("click", () => {
+      document.getElementById("plModal").classList.add("hidden");
+    });
+
+    // Controles Player
+    document.getElementById("miniPlayer").addEventListener("click", e => {
+      if (e.target.closest("#btnMiniPlay")) { togglePlayPause(); return; }
+      if (e.target.closest("#btnMiniNext")) { playNext(); return; }
+      if (!currentRadio) openPlayerSheet();
+    });
+
+    document.getElementById("btnCloseSheet").addEventListener("click", closePlayerSheet);
+    document.getElementById("btnBigPlay").addEventListener("click", togglePlayPause);
+    document.getElementById("btnNext").addEventListener("click", playNext);
+    document.getElementById("btnPrev").addEventListener("click", playPrev);
+    document.getElementById("btnSheetFav").addEventListener("click", () => toggleFavorite(queue[currentIndex]));
+
+    document.getElementById("queueList").addEventListener("click", e => {
+      const row = e.target.closest("[data-queue-idx]");
+      if (row) playQueue(queue, Number(row.dataset.queueIdx));
+    });
+
+    // Inicialização
+    (async function boot() {
+      showScreen("checking");
+      const res = await verifySavedSession();
+      if (res.ok) {
+        authSession = res.session;
+        startHeartbeat();
+        loadYouTubeIframeApi();
+        if (!userProfile) openProfileEditor(true);
+        else enterMainApp();
+      } else {
+        document.getElementById("loginError").textContent = res.msg || "";
+        showScreen("login");
+      }
+    })();
   </script>
 </body>
 </html>
