@@ -42,7 +42,6 @@
     button, input, select { font-family: inherit; touch-action: manipulation; }
     .hidden { display: none !important; }
 
-    /* TELAS DE ENTRADA (SPLASH / LOGIN / PERFIL) */
     .full-screen {
       min-height: 100vh;
       padding: calc(20px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
@@ -112,7 +111,7 @@
       background: #1B1B2A;
       color: #fff;
       padding: 0 14px;
-      font-size: 16px; /* evita zoom automático no Safari iOS */
+      font-size: 16px;
       outline: none;
     }
 
@@ -140,7 +139,6 @@
       min-height: 18px;
     }
 
-    /* BANNER INSTALAÇÃO IPHONE */
     .ios-install-banner {
       background: linear-gradient(90deg, rgba(124, 77, 255, 0.22), rgba(0, 229, 255, 0.14));
       border: 1px solid rgba(0, 229, 255, 0.35);
@@ -164,7 +162,6 @@
       padding: 4px;
     }
 
-    /* APP PRINCIPAL */
     #appShell {
       max-width: 680px;
       margin: 0 auto;
@@ -198,7 +195,6 @@
       cursor: pointer;
     }
 
-    /* BUSCA COMPACTA 44PX */
     .search-bar {
       display: flex;
       align-items: center;
@@ -241,7 +237,6 @@
       flex-shrink: 0;
     }
 
-    /* CHIPS / ESTILOS */
     .scroll-row {
       display: flex;
       gap: 8px;
@@ -281,7 +276,6 @@
 
     .genres-grid .pill { text-align: center; padding: 10px 6px; }
 
-    /* HERO BANNER */
     .hero-card {
       margin: 12px 0 16px;
       border-radius: 18px;
@@ -325,7 +319,6 @@
       justify-content: space-between;
     }
 
-    /* CARDS DE MIX / ÁLBUM */
     .album-card {
       width: 136px;
       flex-shrink: 0;
@@ -373,7 +366,6 @@
       text-overflow: ellipsis;
     }
 
-    /* LISTA DE FAIXAS / RÁDIOS */
     .track-list { display: flex; flex-direction: column; gap: 9px; }
 
     .track-row {
@@ -458,7 +450,6 @@
       line-height: 1.5;
     }
 
-    /* MINI PLAYER + BOTTOM NAV */
     .bottom-fixed {
       position: fixed;
       left: 0;
@@ -533,7 +524,7 @@
     .nav-item span.ico { font-size: 19px; line-height: 1.1; }
     .nav-item.active { color: var(--cyan); }
 
-    /* PLAYER EXPANDIDO + YOUTUBE IFRAME PERSISTENTE PARA iOS */
+    /* PLAYER EXPANDIDO COM IFRAME FIXO (SEM MOVER NO DOM) */
     #playerSheet {
       position: fixed;
       inset: 0;
@@ -560,32 +551,21 @@
       margin-bottom: 16px;
     }
 
-    /* Mantém o iframe do YouTube montado com tamanho válido para o iOS não matar o áudio */
     #ytHostWrap {
-      position: fixed;
-      bottom: 4px;
-      right: 4px;
-      width: 210px;
-      height: 118px;
-      opacity: 0.01;
-      pointer-events: none;
-      z-index: -1;
+      width: 100%;
+      height: 220px;
       border-radius: 16px;
       overflow: hidden;
       background: #000;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
-    #ytHostWrap.visible-in-sheet {
-      position: relative;
-      bottom: auto;
-      right: auto;
+    #ytHostWrap iframe {
       width: 100%;
-      height: 220px;
-      opacity: 1;
-      pointer-events: auto;
-      z-index: 2;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     .big-controls {
@@ -629,7 +609,6 @@
       margin-bottom: 14px;
     }
 
-    /* MODAL GENÉRICO */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -664,6 +643,9 @@
       font-weight: 600;
       z-index: 200;
       white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .spinner {
@@ -681,7 +663,6 @@
 </head>
 <body>
 
-  <!-- ÁUDIO NATIVO PARA RÁDIOS AO VIVO (TOCA COM TELA BLOQUEADA NO iPHONE) -->
   <audio id="radioAudio" playsinline preload="none"></audio>
 
   <!-- 1. SPLASH / VALIDAÇÃO -->
@@ -716,7 +697,7 @@
     </p>
   </section>
 
-  <!-- 3. TELA DE PERFIL MUSICAL (ANTES DAS MÚSICAS NA 1ª VEZ) -->
+  <!-- 3. TELA DE PERFIL MUSICAL -->
   <section id="profileScreen" class="full-screen top-align hidden">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
       <div style="display:flex; align-items:center; gap:10px;">
@@ -726,7 +707,6 @@
       <button type="button" id="btnSkipProfile" style="background:none; border:none; color:var(--cyan); font-weight:700; font-size:14px; cursor:pointer;">Pular</button>
     </div>
 
-    <!-- Card da Assinatura -->
     <div id="accountStatusCard" style="display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:18px;">
       <div>
         <div id="accLoginLabel" style="font-size:13px; font-weight:700;"></div>
@@ -763,7 +743,6 @@
       <button type="button" id="btnCloseIosBanner">✕</button>
     </div>
 
-    <!-- ABA NOVIDADES -->
     <section id="tabHome">
       <header class="topbar">
         <div class="topbar-left">
@@ -789,7 +768,6 @@
       <div id="homeContent"></div>
     </section>
 
-    <!-- ABA PODCASTS -->
     <section id="tabPodcasts" class="hidden">
       <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Podcasts</h1>
       <div class="search-bar">
@@ -799,7 +777,6 @@
       <div id="podcastsList" class="track-list" style="margin-top:12px;"></div>
     </section>
 
-    <!-- ABA RÁDIOS -->
     <section id="tabRadios" class="hidden">
       <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Rádios Online</h1>
       <div class="search-bar">
@@ -809,7 +786,6 @@
       <div id="radiosList" class="track-list" style="margin-top:12px;"></div>
     </section>
 
-    <!-- ABA BIBLIOTECA -->
     <section id="tabLibrary" class="hidden">
       <div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px;">
         <h1 style="margin:0; font-size:25px; font-weight:800;">Sua Biblioteca</h1>
@@ -823,10 +799,7 @@
     </section>
   </main>
 
-  <!-- CONTAINER DO YOUTUBE (SEMPRE MONTADO PARA NÃO TRAVAR NO SAFARI) -->
-  <div id="ytHostWrap"><div id="ytPlayerFrame"></div></div>
-
-  <!-- PLAYER EXPANDIDO -->
+  <!-- PLAYER EXPANDIDO COM CONTAINER FIXO DO YOUTUBE -->
   <section id="playerSheet">
     <div class="sheet-inner">
       <div class="sheet-top">
@@ -835,13 +808,15 @@
         <button type="button" id="btnSheetFav" class="icon-btn">♡</button>
       </div>
 
-      <div id="ytSheetSlot"></div>
+      <div id="ytSheetSlot">
+        <div id="ytHostWrap"><div id="ytPlayerFrame"></div></div>
+      </div>
 
       <h2 id="sheetTitle" style="margin:0 0 4px; font-size:19px; font-weight:800; text-align:center;"></h2>
       <p id="sheetArtist" style="margin:0 0 12px; font-size:14px; color:var(--muted); text-align:center;"></p>
 
       <div class="ios-tip">
-        No iPhone, mantenha a tela ativa ou use o modo <strong>Tela Cheia → Janela Flutuante (PiP)</strong> no vídeo. Rádios ao vivo tocam com a tela bloqueada.
+        Se o som não arrancar logo na 1ª faixa, toque uma vez no vídeo acima. Rádios ao vivo tocam com a tela bloqueada.
       </div>
 
       <div class="big-controls">
@@ -889,13 +864,7 @@
   <div id="toast" class="hidden"></div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DO SSD MUSIC PWA (iPHONE)
-    // =========================================================================
     const FIREBASE_BASE_URL = "https://ssd-music-default-rtdb.firebaseio.com";
-
-    // OPCIONAL (RECOMENDADO): Cole aqui sua chave gratuita da YouTube Data API v3
-    // para buscas instantâneas e 100% estáveis no iPhone.
     const YOUTUBE_API_KEY = "AIzaSyAyar7CztrRqZvF4tVCmgdtAtxG8PVq9MY";
 
     const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -927,7 +896,6 @@
       IOS_TIP: "ssd_music_ios_tip_closed"
     };
 
-    // Estado global
     let authSession = null;
     let userProfile = loadJson(LS.PROFILE, null);
     let favTracks = loadJson(LS.FAVS, []);
@@ -945,13 +913,13 @@
 
     let ytPlayer = null;
     let ytReady = false;
+    let ytScriptLoaded = false;
     let pendingYtLoad = null;
     let heartbeatTimer = null;
     let toastTimer = null;
 
     const radioAudio = document.getElementById("radioAudio");
 
-    // Gera ícone PNG 180x180 para a Tela de Início do iPhone sem precisar de imagem externa
     (function generateAppleIcon() {
       try {
         const c = document.createElement("canvas");
@@ -971,7 +939,6 @@
       } catch (_) {}
     })();
 
-    // Helpers
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -988,7 +955,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
     function escapeHtml(str) {
@@ -1028,7 +995,7 @@
       return id;
     }
 
-    // ==================== AUTH FIREBASE (IGUAL AO ANDROID v10) ====================
+    // ==================== AUTH FIREBASE ====================
     async function sendHeartbeat(loginKey) {
       if (!loginKey) return;
       try {
@@ -1125,7 +1092,7 @@
       showScreen("login");
     }
 
-    // ==================== NAVEGAÇÃO DE TELAS ====================
+    // ==================== NAVEGAÇÃO ====================
     function showScreen(name) {
       document.getElementById("checkingScreen").classList.toggle("hidden", name !== "checking");
       document.getElementById("loginScreen").classList.toggle("hidden", name !== "login");
@@ -1202,10 +1169,10 @@
       document.getElementById("iosInstallBanner").classList.add("hidden");
     });
 
-    // ==================== YOUTUBE API / FALLBACK PIPED ====================
+    // ==================== YOUTUBE API (COM FILTRO EMBEDDABLE) ====================
     async function searchYouTube(query, isPodcast = false) {
       if (YOUTUBE_API_KEY) {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=16&regionCode=BR&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=16&regionCode=BR&q=${encodeURIComponent(query)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("YT API error");
         const data = await res.json();
@@ -1218,7 +1185,6 @@
         }));
       }
 
-      // Fallback público sem chave (Piped)
       for (const base of PIPED_MIRRORS) {
         try {
           const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=videos`);
@@ -1273,7 +1239,7 @@
       return [];
     }
 
-    // ==================== RÁDIOS (RADIO BROWSER API - SEM CHAVE) ====================
+    // ==================== RÁDIOS ====================
     async function fetchRadios(searchTerm = "") {
       const path = searchTerm
         ? `/json/stations/search?countrycode=BR&name=${encodeURIComponent(searchTerm)}&order=clickcount&reverse=true&limit=35&hidebroken=true`
@@ -1382,8 +1348,8 @@
         box.innerHTML = `
           <div class="empty-msg">
             Não foi possível carregar o catálogo do YouTube agora.<br />
-            ${!YOUTUBE_API_KEY ? "Adicione sua chave gratuita em <strong>YOUTUBE_API_KEY</strong> no index.html para buscas 100% estáveis.<br />" : ""}
-            Enquanto isso, a aba <strong>Rádios</strong> funciona normalmente ao vivo!
+            Verifique as restrições da chave no Google Cloud ou tente novamente.<br />
+            A aba <strong>Rádios</strong> continua a funcionar ao vivo!
           </div>
         `;
       }
@@ -1411,9 +1377,11 @@
       }).join("");
     }
 
-    // ==================== YOUTUBE PLAYER & RÁDIO ====================
+    // ==================== YOUTUBE PLAYER FIXO ====================
     function loadYouTubeIframeApi() {
       if (window.YT?.Player) { initYtPlayer(); return; }
+      if (ytScriptLoaded) return;
+      ytScriptLoaded = true;
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(tag);
@@ -1426,7 +1394,15 @@
       ytPlayer = new YT.Player("ytPlayerFrame", {
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, playsinline: 1, controls: 1, rel: 0, modestbranding: 1 },
+        playerVars: {
+          autoplay: 1,
+          playsinline: 1,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1,
+          origin: window.location.origin
+        },
         events: {
           onReady: () => {
             ytReady = true;
@@ -1437,9 +1413,27 @@
             }
           },
           onStateChange: e => {
-            if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; updatePlayerUI(); }
-            else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; updatePlayerUI(); }
-            else if (e.data === YT.PlayerState.ENDED && !currentRadio) { playNext(); }
+            if (e.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              updatePlayerUI();
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) {
+              isPlaying = false;
+              updatePlayerUI();
+            } else if (e.data === YT.PlayerState.ENDED && !currentRadio) {
+              playNext();
+            }
+          },
+          onError: e => {
+            isPlaying = false;
+            updatePlayerUI();
+            if (e.data === 101 || e.data === 150 || e.data === 100) {
+              showToast("Vídeo bloqueado fora do YouTube. Pulando...");
+              if (currentIndex + 1 < queue.length) {
+                setTimeout(() => playNext(), 1400);
+              }
+            } else {
+              showToast("Não foi possível tocar esta faixa.");
+            }
           }
         }
       });
@@ -1460,12 +1454,15 @@
       currentIndex = idx;
       const track = queue[currentIndex];
 
-      const run = () => ytPlayer.loadVideoById(track.id);
-      if (ytReady) run(); else { pendingYtLoad = run; loadYouTubeIframeApi(); }
-
-      isPlaying = true;
-      updatePlayerUI();
       openPlayerSheet();
+      const run = () => {
+        ytPlayer.loadVideoById({ videoId: track.id, startSeconds: 0 });
+        try { ytPlayer.playVideo(); } catch (_) {}
+      };
+      if (ytReady && ytPlayer) run();
+      else { pendingYtLoad = run; loadYouTubeIframeApi(); }
+
+      updatePlayerUI();
     }
 
     function playYouTubePlaylist(pl) {
@@ -1474,12 +1471,15 @@
       queue = [{ id: pl.id, title: pl.title, artist: pl.artist || "Mix / Álbum", thumb: pl.thumb, isPlaylist: true }];
       currentIndex = 0;
 
-      const run = () => ytPlayer.loadPlaylist({ list: pl.id, listType: "playlist", index: 0 });
-      if (ytReady) run(); else { pendingYtLoad = run; loadYouTubeIframeApi(); }
-
-      isPlaying = true;
-      updatePlayerUI();
       openPlayerSheet();
+      const run = () => {
+        ytPlayer.loadPlaylist({ list: pl.id, listType: "playlist", index: 0 });
+        try { ytPlayer.playVideo(); } catch (_) {}
+      };
+      if (ytReady && ytPlayer) run();
+      else { pendingYtLoad = run; loadYouTubeIframeApi(); }
+
+      updatePlayerUI();
     }
 
     function playRadioStation(station) {
@@ -1531,18 +1531,12 @@
 
     function openPlayerSheet() {
       if (currentRadio) return;
-      const host = document.getElementById("ytHostWrap");
-      document.getElementById("ytSheetSlot").appendChild(host);
-      host.classList.add("visible-in-sheet");
       document.getElementById("playerSheet").classList.add("open");
       updatePlayerUI();
     }
 
     function closePlayerSheet() {
       document.getElementById("playerSheet").classList.remove("open");
-      const host = document.getElementById("ytHostWrap");
-      host.classList.remove("visible-in-sheet");
-      document.body.appendChild(host);
     }
 
     function updatePlayerUI() {
@@ -1688,7 +1682,7 @@
       updatePlayerUI();
     }
 
-    // ==================== EVENTOS GERAIS ====================
+    // ==================== EVENTOS ====================
     document.getElementById("btnLogin").addEventListener("click", async () => {
       const btn = document.getElementById("btnLogin");
       const err = document.getElementById("loginError");
@@ -1712,7 +1706,6 @@
       else enterMainApp();
     });
 
-    // Abas inferiores
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => {
         activeTab = btn.dataset.tab;
@@ -1729,7 +1722,6 @@
       });
     });
 
-    // Busca Home
     const homeInput = document.getElementById("homeSearchInput");
     const homeClear = document.getElementById("homeSearchClear");
     homeInput.addEventListener("input", () => homeClear.classList.toggle("hidden", !homeInput.value));
@@ -1738,7 +1730,6 @@
     homeClear.addEventListener("click", () => { homeInput.value = ""; homeClear.classList.add("hidden"); loadHomeFeed(); });
     document.getElementById("btnRefreshHome").addEventListener("click", () => loadHomeFeed(homeInput.value.trim()));
 
-    // Busca Podcasts e Rádios
     document.getElementById("podSearchBtn").addEventListener("click", () => {
       const q = document.getElementById("podSearchInput").value.trim();
       loadPodcasts(q ? `${q} podcast` : "podcast Brasil completo");
@@ -1747,7 +1738,6 @@
       loadRadios(document.getElementById("radioSearchInput").value.trim());
     });
 
-    // Cliques delegados no conteúdo principal
     document.getElementById("appShell").addEventListener("click", e => {
       if (e.target.closest("#btnHeroPlay")) { playQueue(homeCacheSongs, 0); return; }
 
@@ -1811,7 +1801,6 @@
       }
     });
 
-    // Biblioteca abas e nova playlist
     document.querySelectorAll("[data-lib]").forEach(btn => {
       btn.addEventListener("click", () => {
         librarySub = btn.dataset.lib;
@@ -1848,7 +1837,6 @@
       document.getElementById("plModal").classList.add("hidden");
     });
 
-    // Controles Player
     document.getElementById("miniPlayer").addEventListener("click", e => {
       if (e.target.closest("#btnMiniPlay")) { togglePlayPause(); return; }
       if (e.target.closest("#btnMiniNext")) { playNext(); return; }
@@ -1866,14 +1854,15 @@
       if (row) playQueue(queue, Number(row.dataset.queueIdx));
     });
 
-    // Inicialização
+    // Pré-carrega a API do YouTube logo no arranque para responder ao 1º toque
+    loadYouTubeIframeApi();
+
     (async function boot() {
       showScreen("checking");
       const res = await verifySavedSession();
       if (res.ok) {
         authSession = res.session;
         startHeartbeat();
-        loadYouTubeIframeApi();
         if (!userProfile) openProfileEditor(true);
         else enterMainApp();
       } else {
