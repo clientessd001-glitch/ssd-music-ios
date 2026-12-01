@@ -331,7 +331,6 @@
       justify-content: space-between;
     }
 
-    /* CARDS DE ÁLBUM & MIX */
     .album-card {
       width: 138px;
       flex-shrink: 0;
@@ -365,6 +364,7 @@
     .badge-foryou { background: #00838F; }
     .badge-mix { background: #6200EA; }
     .badge-new { background: var(--purple); }
+    .badge-official { background: #00A152; }
 
     .album-title {
       font-size: 13px;
@@ -383,7 +383,6 @@
       text-overflow: ellipsis;
     }
 
-    /* CARDS DE BANDAS / ARTISTAS REDONDOS */
     .artist-card {
       width: 88px;
       flex-shrink: 0;
@@ -402,9 +401,7 @@
       border: 2px solid rgba(124, 77, 255, 0.7);
     }
 
-    .artist-avatar.cyan-ring {
-      border-color: rgba(0, 229, 255, 0.75);
-    }
+    .artist-avatar.cyan-ring { border-color: rgba(0, 229, 255, 0.75); }
 
     .artist-name {
       margin-top: 6px;
@@ -417,7 +414,6 @@
       text-overflow: ellipsis;
     }
 
-    /* CABEÇALHO DE DETALHE (ÁLBUM / ARTISTA) */
     .detail-header {
       display: flex;
       align-items: center;
@@ -449,7 +445,6 @@
       margin-bottom: 14px;
     }
 
-    /* LISTA DE FAIXAS / RÁDIOS */
     .track-list { display: flex; flex-direction: column; gap: 9px; }
 
     .track-row {
@@ -545,7 +540,6 @@
       line-height: 1.5;
     }
 
-    /* MINI PLAYER + BOTTOM NAV */
     .bottom-fixed {
       position: fixed;
       left: 0;
@@ -587,7 +581,7 @@
       height: 100%;
       width: 0%;
       background: var(--cyan);
-      transition: width 0.4s linear;
+      transition: width 0.35s linear;
     }
 
     .mini-progress-fill.live { width: 100%; background: var(--red); }
@@ -639,7 +633,6 @@
     .nav-item span.ico { font-size: 19px; line-height: 1.1; }
     .nav-item.active { color: var(--cyan); }
 
-    /* PLAYER EXPANDIDO IGUAL AO ANDROID (ÁUDIO | VIDEOCLIPE + CAPA + SLIDER) */
     #playerSheet {
       position: fixed;
       inset: 0;
@@ -706,12 +699,12 @@
       display: block;
     }
 
-    /* Camada de capa do Modo Áudio — só cobre o vídeo quando já está tocando */
     #audioCoverLayer {
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at center, #251B47 0%, #10101A 75%);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 3;
@@ -724,12 +717,25 @@
     }
 
     #audioCoverImg {
-      width: 196px;
-      height: 196px;
+      width: 188px;
+      height: 188px;
       border-radius: 18px;
       object-fit: cover;
       border: 1px solid rgba(255,255,255,0.16);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .adfree-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 230, 118, 0.18);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: var(--green);
     }
 
     .tap-hint {
@@ -857,6 +863,8 @@
 </head>
 <body>
 
+  <!-- PLAYERS DE ÁUDIO NATIVO (SEM ANÚNCIOS + TELA BLOQUEADA NO iPHONE) -->
+  <audio id="musicAudio" playsinline preload="auto"></audio>
   <audio id="radioAudio" playsinline preload="none"></audio>
 
   <!-- 1. VALIDAÇÃO -->
@@ -937,17 +945,15 @@
       <button type="button" id="btnCloseIosBanner">✕</button>
     </div>
 
-    <!-- TELA DE DETALHE (ÁLBUM OU ARTISTA) -->
     <section id="detailView" class="hidden"></section>
 
-    <!-- ABA NOVIDADES -->
     <section id="tabHome">
       <header class="topbar">
         <div class="topbar-left">
           <div class="logo-sm">♫</div>
           <div>
             <div class="brand-name">SSD Music</div>
-            <div id="headerSub" class="brand-sub">v1.0.10 Web</div>
+            <div id="headerSub" class="brand-sub">v1.0.10</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -967,7 +973,6 @@
       <div id="homeContent"></div>
     </section>
 
-    <!-- ABA PODCASTS -->
     <section id="tabPodcasts" class="hidden">
       <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Podcasts</h1>
       <div class="search-bar">
@@ -977,7 +982,6 @@
       <div id="podcastsList" class="track-list" style="margin-top:12px;"></div>
     </section>
 
-    <!-- ABA RÁDIOS -->
     <section id="tabRadios" class="hidden">
       <h1 style="margin:4px 0 12px; font-size:25px; font-weight:800;">Rádios Online</h1>
       <div class="search-bar">
@@ -987,7 +991,6 @@
       <div id="radiosList" class="track-list" style="margin-top:12px;"></div>
     </section>
 
-    <!-- ABA BIBLIOTECA -->
     <section id="tabLibrary" class="hidden">
       <div style="display:flex; align-items:center; justify-content:space-between; margin:4px 0 12px;">
         <h1 style="margin:0; font-size:25px; font-weight:800;">Sua Biblioteca</h1>
@@ -1016,14 +1019,13 @@
 
       <div class="media-stage">
         <div id="ytHostWrap"></div>
-        <div id="audioCoverLayer" class="passthrough">
+        <div id="audioCoverLayer">
           <img id="audioCoverImg" src="" alt="" />
+          <span id="adFreeBadge" class="adfree-badge hidden">ÁUDIO LIMPO</span>
         </div>
       </div>
 
-      <div id="tapToStartHint" class="tap-hint hidden">
-        Toque no botão ▶ acima para iniciar o som no navegador
-      </div>
+      <div id="playerStatusHint" class="tap-hint hidden"></div>
 
       <h2 id="sheetTitle" style="margin:0 0 4px; font-size:18px; font-weight:800; text-align:center;"></h2>
       <p id="sheetArtist" style="margin:0 0 8px; font-size:14px; color:var(--muted); text-align:center;"></p>
@@ -1095,8 +1097,15 @@
   <div id="toast" class="hidden"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURAÇÃO SSD MUSIC
+    // =========================================================================
     const FIREBASE_BASE_URL = "https://ssd-music-default-rtdb.firebaseio.com";
     const YOUTUBE_API_KEY = "AIzaSyAyar7CztrRqZvF4tVCmgdtAtxG8PVq9MY";
+
+    // COLE AQUI A URL DO SEU SERVIDOR NO RENDER (sem barra no final)
+    // Ex: "https://ssd-music-audio.onrender.com"
+    const AUDIO_SERVER_URL = "";
 
     const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
     const HEARTBEAT_MS = 60000;
@@ -1128,7 +1137,8 @@
       FAV_ARTISTS: "ssd_music_ios_fav_artists",
       PLAYLISTS: "ssd_music_ios_playlists",
       IOS_TIP: "ssd_music_ios_tip_closed",
-      CACHE_PREFIX: "ssd_music_cache_v2_"
+      POD_PROGRESS: "ssd_music_ios_pod_prog",
+      CACHE_PREFIX: "ssd_music_cache_v3_"
     };
 
     let authSession = null;
@@ -1136,6 +1146,7 @@
     let favTracks = loadJson(LS.FAVS, []);
     let favArtists = loadJson(LS.FAV_ARTISTS, []);
     let playlists = loadJson(LS.PLAYLISTS, []);
+    let podProgress = loadJson(LS.POD_PROGRESS, {});
 
     let selectedGenre = "Para Você";
     let homeFilter = "all";
@@ -1144,20 +1155,20 @@
     let librarySub = "playlists";
     let openedPlaylistId = null;
 
-    // Dados carregados da Home e Detalhes
     let homeData = { forYouAlbums: [], musicMixes: [], newAlbums: [], similarBands: [], suggestedBands: [], songs: [] };
     let podcastsCache = [];
     let radiosCache = [];
-    let detailStack = []; // pilha para navegar Artista -> Álbum -> Voltar
+    let detailStack = [];
     let currentDetailTracks = [];
     let currentDetailAlbums = [];
 
-    // Player
+    // Estado do Player
     let queue = [];
     let currentIndex = -1;
     let currentRadio = null;
     let isPlaying = false;
     let isVideoMode = false;
+    let usingDirectAudio = false;
     let playbackSpeed = 1;
     let pendingTrackForPl = null;
 
@@ -1168,12 +1179,25 @@
     let isSeeking = false;
     let heartbeatTimer = null;
     let progressTimer = null;
-    let hintTimer = null;
     let toastTimer = null;
 
+    const musicAudio = document.getElementById("musicAudio");
     const radioAudio = document.getElementById("radioAudio");
 
-    // Ícone para Tela de Início do iPhone
+    function hasAudioServer() {
+      return AUDIO_SERVER_URL.trim().startsWith("https://");
+    }
+
+    function audioStreamUrl(videoId) {
+      return `${AUDIO_SERVER_URL.trim().replace(/\/+$/, "")}/audio/${encodeURIComponent(videoId)}`;
+    }
+
+    // Acorda o servidor gratuito em segundo plano assim que o cliente abre o app
+    function wakeAudioServer() {
+      if (!hasAudioServer()) return;
+      fetch(`${AUDIO_SERVER_URL.trim().replace(/\/+$/, "")}/health`).catch(() => {});
+    }
+
     (function generateAppleIcon() {
       try {
         const c = document.createElement("canvas");
@@ -1223,6 +1247,13 @@
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
+    function setHint(text) {
+      const el = document.getElementById("playerStatusHint");
+      if (!text) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -1233,6 +1264,19 @@
     function decodeEntities(str) {
       entityDecoder.innerHTML = String(str || "");
       return entityDecoder.value;
+    }
+
+    function cleanArtistName(raw) {
+      return decodeEntities(raw || "")
+        .replace(/\s*-\s*Topic$/i, "")
+        .replace(/\s*VEVO$/i, "")
+        .trim();
+    }
+
+    function cleanAlbumTitle(raw) {
+      return decodeEntities(raw || "")
+        .replace(/^Album\s*-\s*/i, "")
+        .trim();
     }
 
     function normalizeKey(raw) {
@@ -1367,7 +1411,7 @@
       showScreen("login");
     }
 
-    // ==================== YOUTUBE DATA API v3 ====================
+    // ==================== YOUTUBE DATA API (PRIORIZANDO ÁLBUNS OFICIAIS E ÁUDIO) ====================
     async function ytApiFetch(endpoint, params) {
       const usp = new URLSearchParams({ ...params, key: YOUTUBE_API_KEY });
       const res = await fetch(`https://www.googleapis.com/youtube/v3/${endpoint}?${usp.toString()}`);
@@ -1375,27 +1419,52 @@
       return res.json();
     }
 
-    async function searchSongsApi(query, isPodcast = false, maxResults = 16) {
+    function scoreAudioTrack(item) {
+      const ch = String(item.snippet?.channelTitle || "").toLowerCase();
+      const t = String(item.snippet?.title || "").toLowerCase();
+      let score = 0;
+      if (ch.endsWith("- topic")) score += 6;
+      if (t.includes("audio") || t.includes("áudio")) score += 3;
+      if (t.includes("clipe") || t.includes("videoclipe") || t.includes("official video") || t.includes("music video")) score -= 4;
+      if (t.includes("reaction") || t.includes("react") || t.includes("entrevista")) score -= 6;
+      return score;
+    }
+
+    function scoreOfficialAlbum(item) {
+      const pid = String(item.id?.playlistId || "");
+      const t = String(item.snippet?.title || "").toLowerCase();
+      let score = 0;
+      // OLAK5uy_ é o prefixo oficial de Álbuns de estúdio do YouTube Music
+      if (pid.startsWith("OLAK5uy_")) score += 10;
+      if (t.includes("album") || t.includes("álbum") || t.includes("cd ")) score += 3;
+      if (t.includes("clipe") || t.includes("videoclipe") || t.includes("videos")) score -= 5;
+      return score;
+    }
+
+    async function searchSongsApi(query, isPodcast = false, maxResults = 18) {
       const params = {
         part: "snippet",
         type: "video",
         videoEmbeddable: "true",
         regionCode: "BR",
         maxResults: String(maxResults),
-        q: query
+        q: isPodcast ? query : `${query} áudio oficial`
       };
-      if (!isPodcast) params.videoCategoryId = "10"; // Categoria oficial de Música
+      if (!isPodcast) params.videoCategoryId = "10";
       const data = await ytApiFetch("search", params);
-      return (data.items || []).filter(i => i.id?.videoId).map(i => ({
+      let items = (data.items || []).filter(i => i.id?.videoId);
+      if (!isPodcast) items.sort((a, b) => scoreAudioTrack(b) - scoreAudioTrack(a));
+
+      return items.slice(0, 16).map(i => ({
         id: i.id.videoId,
         title: decodeEntities(i.snippet.title),
-        artist: decodeEntities(i.snippet.channelTitle),
+        artist: cleanArtistName(i.snippet.channelTitle),
         thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${i.id.videoId}/hqdefault.jpg`,
         isPodcast
       }));
     }
 
-    async function searchAlbumsApi(query, maxResults = 15) {
+    async function searchAlbumsApi(query, maxResults = 20) {
       const data = await ytApiFetch("search", {
         part: "snippet",
         type: "playlist",
@@ -1403,10 +1472,15 @@
         maxResults: String(maxResults),
         q: query
       });
-      return (data.items || []).filter(i => i.id?.playlistId).map(i => ({
+      const items = (data.items || [])
+        .filter(i => i.id?.playlistId)
+        .sort((a, b) => scoreOfficialAlbum(b) - scoreOfficialAlbum(a));
+
+      return items.slice(0, 15).map(i => ({
         id: i.id.playlistId,
-        title: decodeEntities(i.snippet.title),
-        artist: decodeEntities(i.snippet.channelTitle),
+        isOfficial: i.id.playlistId.startsWith("OLAK5uy_"),
+        title: cleanAlbumTitle(i.snippet.title),
+        artist: cleanArtistName(i.snippet.channelTitle),
         thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || ""
       }));
     }
@@ -1421,7 +1495,7 @@
       });
       return (data.items || []).filter(i => i.id?.channelId).map(i => ({
         id: i.id.channelId,
-        name: decodeEntities(i.snippet.title),
+        name: cleanArtistName(i.snippet.title),
         thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || ""
       }));
     }
@@ -1432,7 +1506,7 @@
       const data = await ytApiFetch("playlistItems", {
         part: "snippet",
         playlistId,
-        maxResults: "30"
+        maxResults: "35"
       });
       const tracks = (data.items || [])
         .filter(i => i.snippet?.resourceId?.videoId && i.snippet.title !== "Private video" && i.snippet.title !== "Deleted video")
@@ -1441,7 +1515,7 @@
           return {
             id: vid,
             title: decodeEntities(i.snippet.title),
-            artist: decodeEntities(i.snippet.videoOwnerChannelTitle || i.snippet.channelTitle || ""),
+            artist: cleanArtistName(i.snippet.videoOwnerChannelTitle || i.snippet.channelTitle || ""),
             thumb: i.snippet.thumbnails?.high?.url || i.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
             isPodcast: false
           };
@@ -1548,30 +1622,30 @@
 
       box.innerHTML = `<div class="spinner"></div>`;
 
-      let songsQ = "músicas lançamentos Brasil oficial";
-      let albumsQ = "álbum completo sucessos Brasil";
+      let songsQ = "músicas lançamentos Brasil";
+      let albumsQ = "Album Topic Brasil";
       let bandsQ = "banda cantor música oficial Brasil";
 
       if (isSearch) {
         songsQ = activeSearchQuery;
-        albumsQ = `${activeSearchQuery} álbum completo`;
-        bandsQ = `${activeSearchQuery} música oficial`;
+        albumsQ = `Album ${activeSearchQuery}`;
+        bandsQ = `${activeSearchQuery} música`;
       } else if (selectedGenre !== "Para Você") {
-        songsQ = `${selectedGenre} músicas novas 2026`;
-        albumsQ = `álbum completo ${selectedGenre}`;
-        bandsQ = `banda cantor ${selectedGenre} oficial`;
+        songsQ = `${selectedGenre} 2026`;
+        albumsQ = `Album ${selectedGenre}`;
+        bandsQ = `banda cantor ${selectedGenre}`;
       } else if (userProfile && (userProfile.genres?.length || userProfile.bands?.length)) {
         const gTerm = (userProfile.genres || []).slice(0, 2).join(" ");
         const bTerm = (userProfile.bands || []).slice(0, 2).join(" ");
-        songsQ = `${bTerm || gTerm} música oficial`;
-        albumsQ = `álbum completo ${bTerm || gTerm}`;
-        bandsQ = `bandas parecidas ${bTerm || gTerm} oficial`;
+        songsQ = `${bTerm || gTerm}`;
+        albumsQ = `Album ${bTerm || gTerm}`;
+        bandsQ = `${bTerm || gTerm} banda`;
       }
 
       try {
         const [songs, albums, bands] = await Promise.all([
-          searchSongsApi(songsQ, false, 16),
-          searchAlbumsApi(albumsQ, 15),
+          searchSongsApi(songsQ, false, 18),
+          searchAlbumsApi(albumsQ, 20),
           searchBandsApi(bandsQ, 12)
         ]);
 
@@ -1598,16 +1672,20 @@
     }
 
     function renderAlbumCardsHtml(list, sourceName, badgeText, badgeClass) {
-      return `<div class="scroll-row">` + list.map((a, idx) => `
-        <div class="album-card" data-open-album="${sourceName}:${idx}">
-          <div class="album-cover-wrap">
-            <img src="${escapeHtml(a.thumb)}" alt="" />
-            ${badgeText ? `<span class="album-badge ${badgeClass || ""}">${badgeText}</span>` : ""}
+      return `<div class="scroll-row">` + list.map((a, idx) => {
+        const finalBadge = a.isOfficial ? "ÁLBUM" : badgeText;
+        const finalClass = a.isOfficial ? "badge-official" : (badgeClass || "");
+        return `
+          <div class="album-card" data-open-album="${sourceName}:${idx}">
+            <div class="album-cover-wrap">
+              <img src="${escapeHtml(a.thumb)}" alt="" />
+              ${finalBadge ? `<span class="album-badge ${finalClass}">${finalBadge}</span>` : ""}
+            </div>
+            <div class="album-title">${escapeHtml(a.title)}</div>
+            <div class="album-sub">${escapeHtml(a.artist)}</div>
           </div>
-          <div class="album-title">${escapeHtml(a.title)}</div>
-          <div class="album-sub">${escapeHtml(a.artist)}</div>
-        </div>
-      `).join("") + `</div>`;
+        `;
+      }).join("") + `</div>`;
     }
 
     function renderBandCardsHtml(list, sourceName, cyanRing) {
@@ -1624,7 +1702,6 @@
       const isSearch = Boolean(activeSearchQuery);
       let html = "";
 
-      // 1. Banner Destaque
       if (!isSearch && homeFilter === "all" && homeData.songs.length) {
         const tag = selectedGenre !== "Para Você" ? selectedGenre.toUpperCase() : "PARA VOCÊ";
         const title = selectedGenre !== "Para Você"
@@ -1644,37 +1721,31 @@
         `;
       }
 
-      // 2. Álbuns para você
       if (!isSearch && (homeFilter === "all" || homeFilter === "albums") && homeData.forYouAlbums.length) {
         html += `<div class="section-title">Álbuns para você</div>`;
         html += renderAlbumCardsHtml(homeData.forYouAlbums, "forYouAlbums", "PARA VOCÊ", "badge-foryou");
       }
 
-      // 3. Mixes de Músicas
       if (!isSearch && (homeFilter === "all" || homeFilter === "albums") && homeData.musicMixes.length) {
         html += `<div class="section-title">Mixes de Músicas</div>`;
         html += renderAlbumCardsHtml(homeData.musicMixes, "musicMixes", "MIX", "badge-mix");
       }
 
-      // 4. Bandas no mesmo estilo
       if (!isSearch && (homeFilter === "all" || homeFilter === "artists") && homeData.similarBands.length) {
         html += `<div class="section-title">No mesmo estilo</div>`;
         html += renderBandCardsHtml(homeData.similarBands, "similarBands", true);
       }
 
-      // 5. Novos Álbuns / Álbuns da busca
       if ((homeFilter === "all" || homeFilter === "albums") && homeData.newAlbums.length) {
         html += `<div class="section-title">${isSearch ? "Álbuns" : "Novos Álbuns"}</div>`;
         html += renderAlbumCardsHtml(homeData.newAlbums, "newAlbums", isSearch ? "" : "NOVO", "badge-new");
       }
 
-      // 6. Sugestões de Bandas
       if ((homeFilter === "all" || homeFilter === "artists") && homeData.suggestedBands.length) {
         html += `<div class="section-title">${isSearch ? "Bandas e Artistas" : "Sugestões de Bandas"}</div>`;
         html += renderBandCardsHtml(homeData.suggestedBands, "suggestedBands", false);
       }
 
-      // 7. Músicas
       if ((homeFilter === "all" || homeFilter === "songs") && homeData.songs.length) {
         html += `<div class="section-title">${isSearch ? "Músicas" : "Novidades & Em Alta"}</div>`;
         html += `<div class="track-list">${renderTrackRowsHtml(homeData.songs, "home", false)}</div>`;
@@ -1689,6 +1760,7 @@
       return tracks.map((t, idx) => {
         const isCur = t.id === curId;
         const isFav = favTracks.some(f => f.id === t.id);
+        const savedSec = t.isPodcast ? Number(podProgress[t.id] || 0) : 0;
         return `
           <div class="track-row ${isCur ? "current" : ""}" data-play-src="${source}" data-play-idx="${idx}">
             ${numbered
@@ -1697,6 +1769,7 @@
             <div class="track-info">
               <div class="track-title">${escapeHtml(t.title)}</div>
               <div class="track-artist">${escapeHtml(t.artist)}</div>
+              ${savedSec > 5 ? `<div style="font-size:11px; color:var(--cyan); font-weight:700; margin-top:2px;">Continuar em ${formatTime(savedSec)}</div>` : ""}
             </div>
             <div class="row-actions">
               <button type="button" class="row-btn" data-add-pl="${source}:${idx}" title="${removeMode ? "Remover" : "Playlist"}">${removeMode ? "✕" : "＋"}</button>
@@ -1707,7 +1780,7 @@
       }).join("");
     }
 
-    // ==================== TELAS DE DETALHE (ÁLBUM & ARTISTA) ====================
+    // ==================== DETALHES (ÁLBUM & ARTISTA) ====================
     function setDetailVisible(show) {
       document.getElementById("detailView").classList.toggle("hidden", !show);
       document.getElementById("tabHome").classList.toggle("hidden", show || activeTab !== "home");
@@ -1731,7 +1804,7 @@
           <div style="min-width:0;">
             <div style="font-size:19px; font-weight:800; line-height:1.2;">${escapeHtml(album.title)}</div>
             <div style="font-size:13px; color:var(--muted); margin-top:4px;">${escapeHtml(album.artist)}</div>
-            <div id="albumCountLabel" style="font-size:12px; color:#7E7E98; margin-top:4px;">Carregando faixas...</div>
+            <div style="font-size:12px; color:#7E7E98; margin-top:4px;">Carregando faixas...</div>
           </div>
         </div>
         <div class="spinner"></div>
@@ -1790,8 +1863,8 @@
         let data = getCache(cacheKey);
         if (!data) {
           const [albums, tracks] = await Promise.all([
-            searchAlbumsApi(`${artist.name} álbum completo`, 10),
-            searchSongsApi(`${artist.name} música oficial`, false, 15)
+            searchAlbumsApi(`Album ${artist.name}`, 15),
+            searchSongsApi(artist.name, false, 16)
           ]);
           data = { albums, tracks };
           setCache(cacheKey, data);
@@ -1829,16 +1902,77 @@
 
     function goBackDetail() {
       detailStack.pop();
-      if (!detailStack.length) {
-        setDetailVisible(false);
-        return;
-      }
+      if (!detailStack.length) { setDetailVisible(false); return; }
       const prev = detailStack[detailStack.length - 1];
       if (prev.type === "album") openAlbumDetail(prev.data, false);
       else if (prev.type === "artist") openArtistDetail(prev.data, false);
     }
 
-    // ==================== YOUTUBE PLAYER CORRIGIDO (SEMPRE COM VIDEO ID + REFERRERPOLICY) ====================
+    // ==================== PLAYER HÍBRIDO: ÁUDIO LIMPO (<audio>) + VIDEOCLIPE (YT) ====================
+    function updateMediaSession(track, isRadio = false) {
+      if (!("mediaSession" in navigator) || !track) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: isRadio ? track.name : track.title,
+          artist: isRadio ? `Rádio ao vivo • ${track.state}` : track.artist,
+          album: "SSD Music",
+          artwork: (isRadio ? track.favicon : track.thumb)
+            ? [{ src: isRadio ? track.favicon : track.thumb, sizes: "512x512", type: "image/jpeg" }]
+            : []
+        });
+        navigator.mediaSession.setActionHandler("play", () => togglePlayPause());
+        navigator.mediaSession.setActionHandler("pause", () => togglePlayPause());
+        navigator.mediaSession.setActionHandler("previoustrack", isRadio ? null : () => playPrev());
+        navigator.mediaSession.setActionHandler("nexttrack", isRadio ? null : () => playNext());
+      } catch (_) {}
+    }
+
+    // Eventos do player de áudio limpo (sem anúncios)
+    musicAudio.addEventListener("playing", () => {
+      if (!usingDirectAudio) return;
+      isPlaying = true;
+      setHint("");
+      updatePlayerUI();
+    });
+
+    musicAudio.addEventListener("pause", () => {
+      if (!usingDirectAudio) return;
+      isPlaying = false;
+      updatePlayerUI();
+    });
+
+    musicAudio.addEventListener("timeupdate", () => {
+      if (!usingDirectAudio || isSeeking) return;
+      const cur = musicAudio.currentTime || 0;
+      const dur = musicAudio.duration || 0;
+      if (dur > 0 && isFinite(dur)) {
+        const slider = document.getElementById("seekSlider");
+        slider.max = Math.floor(dur);
+        slider.value = Math.floor(cur);
+        document.getElementById("timeCurrent").textContent = formatTime(cur);
+        document.getElementById("timeTotal").textContent = formatTime(dur);
+        document.getElementById("miniProgressFill").style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+      }
+      const track = queue[currentIndex];
+      if (track?.isPodcast && cur > 5) {
+        podProgress[track.id] = Math.floor(cur);
+        saveJson(LS.POD_PROGRESS, podProgress);
+      }
+    });
+
+    musicAudio.addEventListener("ended", () => {
+      if (usingDirectAudio && !currentRadio) playNext();
+    });
+
+    musicAudio.addEventListener("error", () => {
+      if (!usingDirectAudio || !queue[currentIndex]) return;
+      // Fallback automático para YouTube se o servidor recusar esta faixa específica
+      usingDirectAudio = false;
+      showToast("Usando player alternativo para esta faixa...");
+      startYoutubePlayback(queue[currentIndex], 0);
+    });
+
+    // YouTube IFrame API (usado em Videoclipe ou fallback)
     function loadYouTubeIframeApi() {
       if (ytScriptLoaded || window.YT?.Player) return;
       ytScriptLoaded = true;
@@ -1855,17 +1989,32 @@
       }
     };
 
-    function mountYoutubeIframe(videoId) {
-      ytReady = false;
-      if (ytPlayer) {
-        try { ytPlayer.destroy(); } catch (_) {}
-        ytPlayer = null;
-      }
+    function stopYoutubePlayer() {
+      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+    }
+
+    function startYoutubePlayback(track, startSec = 0) {
+      usingDirectAudio = false;
+      musicAudio.pause();
+      setHint("Toque em ▶ no vídeo se o navegador pausar o início");
 
       const host = document.getElementById("ytHostWrap");
-      const origin = encodeURIComponent(window.location.origin);
-      const src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&origin=${origin}`;
+      if (ytPlayer && ytReady && typeof ytPlayer.loadVideoById === "function") {
+        ytPlayer.loadVideoById({ videoId: track.id, startSeconds: Math.floor(startSec) });
+        try {
+          ytPlayer.setPlaybackRate(track.isPodcast ? playbackSpeed : 1);
+          ytPlayer.playVideo();
+        } catch (_) {}
+        updatePlayerUI();
+        return;
+      }
 
+      ytReady = false;
+      if (ytPlayer) { try { ytPlayer.destroy(); } catch (_) {} ytPlayer = null; }
+
+      const origin = encodeURIComponent(window.location.origin);
+      const src = `https://www.youtube.com/embed/${encodeURIComponent(track.id)}?enablejsapi=1&autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1&start=${Math.floor(startSec)}&origin=${origin}`;
       host.innerHTML = `<iframe id="ytPlayerFrame" src="${src}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
 
       const attach = () => {
@@ -1875,51 +2024,46 @@
             onReady: e => {
               ytReady = true;
               try {
-                const cur = queue[currentIndex];
-                e.target.setPlaybackRate(cur?.isPodcast ? playbackSpeed : 1);
+                e.target.setPlaybackRate(track.isPodcast ? playbackSpeed : 1);
                 e.target.playVideo();
               } catch (_) {}
             },
-            onStateChange: onYtStateChange,
-            onError: onYtError
+            onStateChange: e => {
+              if (usingDirectAudio) return;
+              if (e.data === YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                setHint("");
+                startYtProgressLoop();
+                updatePlayerUI();
+              } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) {
+                isPlaying = false;
+                updatePlayerUI();
+              } else if (e.data === YT.PlayerState.ENDED && !currentRadio) {
+                playNext();
+              }
+            },
+            onError: e => {
+              if (usingDirectAudio) return;
+              isPlaying = false;
+              updatePlayerUI();
+              if (e.data === 101 || e.data === 150 || e.data === 100) {
+                showToast("Faixa indisponível. Pulando...");
+                if (currentIndex + 1 < queue.length) setTimeout(() => playNext(), 1200);
+              }
+            }
           }
         });
       };
 
       if (window.YT?.Player) attach();
       else { pendingYtAttach = attach; loadYouTubeIframeApi(); }
-    }
-
-    function onYtStateChange(e) {
-      if (e.data === YT.PlayerState.PLAYING) {
-        isPlaying = true;
-        clearTimeout(hintTimer);
-        document.getElementById("tapToStartHint").classList.add("hidden");
-        startProgressLoop();
-        updatePlayerUI();
-      } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) {
-        isPlaying = false;
-        updatePlayerUI();
-      } else if (e.data === YT.PlayerState.ENDED && !currentRadio) {
-        playNext();
-      }
-    }
-
-    function onYtError(e) {
-      isPlaying = false;
       updatePlayerUI();
-      if (e.data === 101 || e.data === 150 || e.data === 100) {
-        showToast("Faixa bloqueada fora do YouTube. Pulando...");
-        if (currentIndex + 1 < queue.length) setTimeout(() => playNext(), 1200);
-      } else {
-        showToast("Erro ao tocar esta faixa. Tente a próxima.");
-      }
     }
 
-    function startProgressLoop() {
+    function startYtProgressLoop() {
       if (progressTimer) clearInterval(progressTimer);
       progressTimer = setInterval(() => {
-        if (currentRadio || !ytPlayer || !ytReady || isSeeking) return;
+        if (currentRadio || usingDirectAudio || !ytPlayer || !ytReady || isSeeking) return;
         try {
           const cur = ytPlayer.getCurrentTime() || 0;
           const dur = ytPlayer.getDuration() || 0;
@@ -1935,70 +2079,84 @@
       }, 1000);
     }
 
+    function startDirectAudioPlayback(track, startSec = 0) {
+      stopYoutubePlayer();
+      usingDirectAudio = true;
+      setHint("Carregando áudio sem anúncios...");
+      musicAudio.src = audioStreamUrl(track.id);
+      musicAudio.playbackRate = track.isPodcast ? playbackSpeed : 1;
+
+      const onMeta = () => {
+        if (startSec > 0) { try { musicAudio.currentTime = startSec; } catch (_) {} }
+        musicAudio.removeEventListener("loadedmetadata", onMeta);
+      };
+      musicAudio.addEventListener("loadedmetadata", onMeta);
+
+      musicAudio.play().then(() => {
+        isPlaying = true;
+        setHint("");
+        updateMediaSession(track, false);
+        updatePlayerUI();
+      }).catch(() => {
+        setHint("Toque em ▶ abaixo para iniciar o áudio");
+        updatePlayerUI();
+      });
+      updatePlayerUI();
+    }
+
+    function getCurrentPlaybackSec() {
+      if (usingDirectAudio) return musicAudio.currentTime || 0;
+      if (ytPlayer && ytReady) { try { return ytPlayer.getCurrentTime() || 0; } catch (_) {} }
+      return 0;
+    }
+
     function pauseAllMedia() {
       radioAudio.pause();
-      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      musicAudio.pause();
+      stopYoutubePlayer();
       isPlaying = false;
       updatePlayerUI();
     }
 
-    function playQueue(list, idx) {
+    function playQueue(list, idx, forceVideo = false, resumeSec = null) {
       if (!list.length || idx < 0 || idx >= list.length) return;
       radioAudio.pause();
       currentRadio = null;
       queue = list.slice();
       currentIndex = idx;
+      isVideoMode = forceVideo;
       isPlaying = false;
+
       const track = queue[currentIndex];
+      const startSec = resumeSec !== null ? resumeSec : (track.isPodcast ? Number(podProgress[track.id] || 0) : 0);
 
       document.getElementById("seekSlider").value = 0;
-      document.getElementById("timeCurrent").textContent = "0:00";
+      document.getElementById("timeCurrent").textContent = formatTime(startSec);
       document.getElementById("timeTotal").textContent = "0:00";
       document.getElementById("miniProgressFill").style.width = "0%";
       document.getElementById("miniProgressFill").classList.remove("live");
 
       openPlayerSheet();
 
-      if (ytPlayer && ytReady && typeof ytPlayer.loadVideoById === "function") {
-        ytPlayer.loadVideoById({ videoId: track.id, startSeconds: 0 });
-        try {
-          ytPlayer.setPlaybackRate(track.isPodcast ? playbackSpeed : 1);
-          ytPlayer.playVideo();
-        } catch (_) {}
+      if (!forceVideo && hasAudioServer()) {
+        startDirectAudioPlayback(track, startSec);
       } else {
-        mountYoutubeIframe(track.id);
+        startYoutubePlayback(track, startSec);
       }
-
-      clearTimeout(hintTimer);
-      document.getElementById("tapToStartHint").classList.add("hidden");
-      hintTimer = setTimeout(() => {
-        if (!isPlaying && !currentRadio) {
-          document.getElementById("tapToStartHint").classList.remove("hidden");
-        }
-      }, 2200);
-
-      updatePlayerUI();
     }
 
     function playRadioStation(station) {
-      if (ytPlayer && ytReady) { try { ytPlayer.pauseVideo(); } catch (_) {} }
+      musicAudio.pause();
+      stopYoutubePlayer();
+      usingDirectAudio = false;
       closePlayerSheet();
       currentRadio = station;
       radioAudio.src = station.streamUrl;
       radioAudio.play().then(() => {
         isPlaying = true;
         document.getElementById("miniProgressFill").classList.add("live");
+        updateMediaSession(station, true);
         updatePlayerUI();
-        if ("mediaSession" in navigator) {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: station.name,
-            artist: `Rádio ao vivo • ${station.state}`,
-            album: "SSD Music",
-            artwork: station.favicon ? [{ src: station.favicon, sizes: "192x192", type: "image/png" }] : []
-          });
-          navigator.mediaSession.setActionHandler("play", () => { radioAudio.play(); isPlaying = true; updatePlayerUI(); });
-          navigator.mediaSession.setActionHandler("pause", () => { radioAudio.pause(); isPlaying = false; updatePlayerUI(); });
-        }
       }).catch(() => showToast("Esta rádio não respondeu agora. Tente outra."));
       renderRadiosList();
     }
@@ -2010,8 +2168,13 @@
         updatePlayerUI();
         return;
       }
+      if (usingDirectAudio) {
+        if (musicAudio.paused) musicAudio.play();
+        else musicAudio.pause();
+        return;
+      }
       if (!ytPlayer || !ytReady) {
-        if (queue[currentIndex]) mountYoutubeIframe(queue[currentIndex].id);
+        if (queue[currentIndex]) startYoutubePlayback(queue[currentIndex], 0);
         return;
       }
       const st = ytPlayer.getPlayerState();
@@ -2020,11 +2183,11 @@
     }
 
     function playNext() {
-      if (!currentRadio && currentIndex + 1 < queue.length) playQueue(queue, currentIndex + 1);
+      if (!currentRadio && currentIndex + 1 < queue.length) playQueue(queue, currentIndex + 1, isVideoMode, 0);
     }
 
     function playPrev() {
-      if (!currentRadio && currentIndex > 0) playQueue(queue, currentIndex - 1);
+      if (!currentRadio && currentIndex > 0) playQueue(queue, currentIndex - 1, isVideoMode, 0);
     }
 
     function openPlayerSheet() {
@@ -2063,11 +2226,13 @@
         document.getElementById("audioCoverImg").src = cur.thumb;
         document.getElementById("btnBigPlay").textContent = isPlaying ? "⏸" : "▶";
         document.getElementById("podcastSpeedRow").classList.toggle("hidden", !cur.isPodcast);
+        document.getElementById("adFreeBadge").classList.toggle("hidden", !usingDirectAudio);
 
-        // Modo Áudio vs Videoclipe (só mostra a capa por cima quando estiver tocando)
         document.getElementById("btnModeAudio").classList.toggle("active", !isVideoMode);
         document.getElementById("btnModeVideo").classList.toggle("active", isVideoMode);
-        const showCover = !isVideoMode && isPlaying;
+
+        // No modo Áudio direto, a capa aparece sempre; no fallback do YouTube, só cobre quando tocando
+        const showCover = !isVideoMode && (usingDirectAudio || isPlaying);
         document.getElementById("audioCoverLayer").classList.toggle("passthrough", !showCover);
 
         const isFav = favTracks.some(f => f.id === cur.id);
@@ -2259,7 +2424,7 @@
 
       authSession = res.session;
       startHeartbeat();
-      loadYouTubeIframeApi();
+      wakeAudioServer();
       if (!userProfile) openProfileEditor(true);
       else enterMainApp();
     });
@@ -2349,7 +2514,6 @@
       loadRadios(document.getElementById("radioSearchInput").value.trim());
     });
 
-    // Cliques delegados no appShell
     document.getElementById("appShell").addEventListener("click", e => {
       if (e.target.closest("#btnHeroPlay")) { playQueue(homeData.songs, 0); return; }
       if (e.target.closest("#btnDetailBack")) { goBackDetail(); return; }
@@ -2425,7 +2589,7 @@
 
       const playRow = e.target.closest("[data-play-src]");
       if (playRow) {
-        playQueue(getListBySource(playRow.dataset.playSrc), Number(playRow.dataset.playIdx));
+        playQueue(getListBySource(playRow.dataset.playSrc), Number(playRow.dataset.playIdx), false);
         return;
       }
 
@@ -2441,12 +2605,12 @@
       if (e.target.closest("#btnBackPl")) { openedPlaylistId = null; renderLibrary(); return; }
       if (e.target.closest("#btnPlPlayAll")) {
         const list = getListBySource("playlist");
-        if (list.length) playQueue(list, 0);
+        if (list.length) playQueue(list, 0, false);
         return;
       }
       if (e.target.closest("#btnPlShuffle")) {
         const list = getListBySource("playlist");
-        if (list.length) playQueue([...list].sort(() => Math.random() - 0.5), 0);
+        if (list.length) playQueue([...list].sort(() => Math.random() - 0.5), 0, false);
         return;
       }
       if (e.target.closest("#btnDelPl")) {
@@ -2458,7 +2622,6 @@
       }
     });
 
-    // Biblioteca abas e nova playlist
     document.querySelectorAll("[data-lib]").forEach(btn => {
       btn.addEventListener("click", () => {
         librarySub = btn.dataset.lib;
@@ -2503,8 +2666,19 @@
     });
 
     document.getElementById("btnCloseSheet").addEventListener("click", closePlayerSheet);
-    document.getElementById("btnModeAudio").addEventListener("click", () => { isVideoMode = false; updatePlayerUI(); });
-    document.getElementById("btnModeVideo").addEventListener("click", () => { isVideoMode = true; updatePlayerUI(); });
+
+    document.getElementById("btnModeAudio").addEventListener("click", () => {
+      if (!isVideoMode) return;
+      const pos = getCurrentPlaybackSec();
+      playQueue(queue, currentIndex, false, pos);
+    });
+
+    document.getElementById("btnModeVideo").addEventListener("click", () => {
+      if (isVideoMode) return;
+      const pos = getCurrentPlaybackSec();
+      playQueue(queue, currentIndex, true, pos);
+    });
+
     document.getElementById("btnBigPlay").addEventListener("click", togglePlayPause);
     document.getElementById("btnNext").addEventListener("click", playNext);
     document.getElementById("btnPrev").addEventListener("click", playPrev);
@@ -2512,7 +2686,7 @@
     document.getElementById("btnSheetAddPl").addEventListener("click", () => openAddToPlaylistModal(queue[currentIndex]));
     document.getElementById("btnShuffleQueue").addEventListener("click", () => {
       if (queue.length > 1) {
-        playQueue([...queue].sort(() => Math.random() - 0.5), 0);
+        playQueue([...queue].sort(() => Math.random() - 0.5), 0, isVideoMode, 0);
         showToast("Fila embaralhada");
       }
     });
@@ -2522,7 +2696,8 @@
       if (!btn) return;
       playbackSpeed = Number(btn.dataset.spd);
       document.querySelectorAll("#podcastSpeedRow .pill").forEach(b => b.classList.toggle("active", b === btn));
-      if (ytPlayer && ytReady) { try { ytPlayer.setPlaybackRate(playbackSpeed); } catch (_) {} }
+      if (usingDirectAudio) musicAudio.playbackRate = playbackSpeed;
+      else if (ytPlayer && ytReady) { try { ytPlayer.setPlaybackRate(playbackSpeed); } catch (_) {} }
     });
 
     const seekSlider = document.getElementById("seekSlider");
@@ -2531,16 +2706,19 @@
       document.getElementById("timeCurrent").textContent = formatTime(seekSlider.value);
     });
     seekSlider.addEventListener("change", () => {
-      if (ytPlayer && ytReady) { try { ytPlayer.seekTo(Number(seekSlider.value), true); } catch (_) {} }
+      const sec = Number(seekSlider.value);
+      if (usingDirectAudio) { try { musicAudio.currentTime = sec; } catch (_) {} }
+      else if (ytPlayer && ytReady) { try { ytPlayer.seekTo(sec, true); } catch (_) {} }
       isSeeking = false;
     });
 
     document.getElementById("queueList").addEventListener("click", e => {
       const row = e.target.closest("[data-queue-idx]");
-      if (row) playQueue(queue, Number(row.dataset.queueIdx));
+      if (row) playQueue(queue, Number(row.dataset.queueIdx), isVideoMode, 0);
     });
 
     loadYouTubeIframeApi();
+    wakeAudioServer();
 
     (async function boot() {
       showScreen("checking");
