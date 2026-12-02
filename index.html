@@ -1102,9 +1102,6 @@
     // =========================================================================
     const FIREBASE_BASE_URL = "https://ssd-music-default-rtdb.firebaseio.com";
     const YOUTUBE_API_KEY = "AIzaSyAyar7CztrRqZvF4tVCmgdtAtxG8PVq9MY";
-
-    // COLE AQUI A URL DO SEU SERVIDOR NO RENDER (sem barra no final)
-    // Ex: "https://ssd-music-audio.onrender.com"
     const AUDIO_SERVER_URL = "https://ssd-music-audio.onrender.com";
 
     const OFFLINE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1192,10 +1189,18 @@
       return `${AUDIO_SERVER_URL.trim().replace(/\/+$/, "")}/audio/${encodeURIComponent(videoId)}`;
     }
 
-    // Acorda o servidor gratuito em segundo plano assim que o cliente abre o app
     function wakeAudioServer() {
       if (!hasAudioServer()) return;
       fetch(`${AUDIO_SERVER_URL.trim().replace(/\/+$/, "")}/health`).catch(() => {});
+    }
+
+    // Pré-carrega o link no servidor antes do clique para início quase imediato
+    const prefetchedIds = new Set();
+    function prefetchAudio(track) {
+      if (!hasAudioServer() || !track?.id || prefetchedIds.has(track.id)) return;
+      prefetchedIds.add(track.id);
+      const base = AUDIO_SERVER_URL.trim().replace(/\/+$/, "");
+      fetch(`${base}/prepare/${encodeURIComponent(track.id)}`).catch(() => prefetchedIds.delete(track.id));
     }
 
     (function generateAppleIcon() {
@@ -1411,7 +1416,7 @@
       showScreen("login");
     }
 
-    // ==================== YOUTUBE DATA API (PRIORIZANDO ÁLBUNS OFICIAIS E ÁUDIO) ====================
+    // ==================== YOUTUBE DATA API (ÁLBUNS OFICIAIS E ÁUDIO) ====================
     async function ytApiFetch(endpoint, params) {
       const usp = new URLSearchParams({ ...params, key: YOUTUBE_API_KEY });
       const res = await fetch(`https://www.googleapis.com/youtube/v3/${endpoint}?${usp.toString()}`);
@@ -1434,7 +1439,6 @@
       const pid = String(item.id?.playlistId || "");
       const t = String(item.snippet?.title || "").toLowerCase();
       let score = 0;
-      // OLAK5uy_ é o prefixo oficial de Álbuns de estúdio do YouTube Music
       if (pid.startsWith("OLAK5uy_")) score += 10;
       if (t.includes("album") || t.includes("álbum") || t.includes("cd ")) score += 3;
       if (t.includes("clipe") || t.includes("videoclipe") || t.includes("videos")) score -= 5;
@@ -1752,6 +1756,9 @@
       }
 
       box.innerHTML = html || `<div class="empty-msg">Nenhum resultado encontrado.</div>`;
+
+      // Pré-carrega a primeira música da Home para o botão "Ouvir agora" disparar rápido
+      if (homeData.songs.length) prefetchAudio(homeData.songs[0]);
     }
 
     function renderTrackRowsHtml(tracks, source, numbered = false, removeMode = false) {
@@ -1812,6 +1819,10 @@
 
       try {
         currentDetailTracks = await fetchAlbumTracksApi(album.id);
+
+        // Pré-carrega a faixa 1 do álbum assim que a tela abre
+        if (currentDetailTracks.length) prefetchAudio(currentDetailTracks[0]);
+
         box.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <button type="button" id="btnDetailBack" class="icon-btn">←</button>
@@ -1871,6 +1882,7 @@
         }
         currentDetailAlbums = data.albums || [];
         currentDetailTracks = data.tracks || [];
+        if (currentDetailTracks.length) prefetchAudio(currentDetailTracks[0]);
 
         let body = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
@@ -1927,12 +1939,14 @@
       } catch (_) {}
     }
 
-    // Eventos do player de áudio limpo (sem anúncios)
     musicAudio.addEventListener("playing", () => {
       if (!usingDirectAudio) return;
       isPlaying = true;
       setHint("");
       updatePlayerUI();
+
+      // Enquanto a atual toca, já deixa a próxima da fila pronta em cache no servidor
+      if (queue[currentIndex + 1]) prefetchAudio(queue[currentIndex + 1]);
     });
 
     musicAudio.addEventListener("pause", () => {
@@ -1966,13 +1980,11 @@
 
     musicAudio.addEventListener("error", () => {
       if (!usingDirectAudio || !queue[currentIndex]) return;
-      // Fallback automático para YouTube se o servidor recusar esta faixa específica
       usingDirectAudio = false;
       showToast("Usando player alternativo para esta faixa...");
       startYoutubePlayback(queue[currentIndex], 0);
     });
 
-    // YouTube IFrame API (usado em Videoclipe ou fallback)
     function loadYouTubeIframeApi() {
       if (ytScriptLoaded || window.YT?.Player) return;
       ytScriptLoaded = true;
@@ -2231,7 +2243,6 @@
         document.getElementById("btnModeAudio").classList.toggle("active", !isVideoMode);
         document.getElementById("btnModeVideo").classList.toggle("active", isVideoMode);
 
-        // No modo Áudio direto, a capa aparece sempre; no fallback do YouTube, só cobre quando tocando
         const showCover = !isVideoMode && (usingDirectAudio || isPlaying);
         document.getElementById("audioCoverLayer").classList.toggle("passthrough", !showCover);
 
